@@ -1,0 +1,134 @@
+{
+  "id": "a17f8faa-dd8f-4e0d-8030-d68fbe5fd3f9",
+  "version": "2.0",
+  "name": "ModelDerm",
+  "url": "https://www.modelderm.com/index.html#skip",
+  "tests": [{
+    "id": "586af0e5-e9c3-40b8-8614-3e959a9cf2de",
+    "name": "Upload-resize-and-analyze-image",
+    "commands": [{
+      "id": "1223cf27-0963-44df-8dee-a7aef643ccae",
+      "comment": "",
+      "command": "open",
+      "target": "https://www.modelderm.com/index.html#skip",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "8b380509-a7c3-4eae-811b-ce328ac50b60",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "1036x1280",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "c4ccff64-8d61-41da-9bfb-ad6422123af2",
+      "comment": "",
+      "command": "click",
+      "target": "css=.cropit-preview-image-container",
+      "targets": [
+        ["css=.cropit-preview-image-container", "css:finder"],
+        ["xpath=//div[@id='cropit-preview']/div", "xpath:idRelative"],
+        ["xpath=//form/div/div", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "9aac37e9-6701-4785-8bad-2a82ebeddb28",
+      "comment": "",
+      "command": "type",
+      "target": "id=fileinput",
+      "targets": [
+        ["id=fileinput", "id"],
+        ["name=file", "name"],
+        ["css=#fileinput", "css:finder"],
+        ["xpath=//input[@id='fileinput']", "xpath:attributes"],
+        ["xpath=//div[@id='image-editor']/input", "xpath:idRelative"],
+        ["xpath=//div[10]/div/input", "xpath:position"]
+      ],
+      "value": "C:\\fakepath\\EDD end.png"
+    }, {
+      "id": "87c03863-31fb-4aab-8899-32aa2a890bb7",
+      "comment": "",
+      "command": "mouseDownAt",
+      "target": "css=.cropit-image-zoom-input",
+      "targets": [
+        ["css=.cropit-image-zoom-input", "css:finder"],
+        ["xpath=//input[@type='range']", "xpath:attributes"],
+        ["xpath=//form[@id='main_form']/table/tbody/tr/td/input", "xpath:idRelative"],
+        ["xpath=//td/input", "xpath:position"]
+      ],
+      "value": "-29.79998779296875,0.066650390625"
+    }, {
+      "id": "93f50ca9-2136-46c4-a518-a40efaa34748",
+      "comment": "",
+      "command": "mouseMoveAt",
+      "target": "css=.cropit-image-zoom-input",
+      "targets": [
+        ["css=.cropit-image-zoom-input", "css:finder"],
+        ["xpath=//input[@type='range']", "xpath:attributes"],
+        ["xpath=//form[@id='main_form']/table/tbody/tr/td/input", "xpath:idRelative"],
+        ["xpath=//td/input", "xpath:position"]
+      ],
+      "value": "-29.79998779296875,0.066650390625"
+    }, {
+      "id": "5035e464-ef0c-46c1-87a9-a4f6efafd1e1",
+      "comment": "",
+      "command": "mouseUpAt",
+      "target": "css=.cropit-image-zoom-input",
+      "targets": [
+        ["css=.cropit-image-zoom-input", "css:finder"],
+        ["xpath=//input[@type='range']", "xpath:attributes"],
+        ["xpath=//form[@id='main_form']/table/tbody/tr/td/input", "xpath:idRelative"],
+        ["xpath=//td/input", "xpath:position"]
+      ],
+      "value": "-29.79998779296875,0.066650390625"
+    }, {
+      "id": "be0ddd4e-12fc-4b5f-aa59-e50f85436846",
+      "comment": "",
+      "command": "type",
+      "target": "css=.cropit-image-zoom-input",
+      "targets": [
+        ["css=.cropit-image-zoom-input", "css:finder"],
+        ["xpath=//input[@type='range']", "xpath:attributes"],
+        ["xpath=//form[@id='main_form']/table/tbody/tr/td/input", "xpath:idRelative"],
+        ["xpath=//td/input", "xpath:position"]
+      ],
+      "value": "0"
+    }, {
+      "id": "d91c196b-cc98-42b4-91b5-1edcecea9f5b",
+      "comment": "",
+      "command": "click",
+      "target": "css=.cropit-image-zoom-input",
+      "targets": [
+        ["css=.cropit-image-zoom-input", "css:finder"],
+        ["xpath=//input[@type='range']", "xpath:attributes"],
+        ["xpath=//form[@id='main_form']/table/tbody/tr/td/input", "xpath:idRelative"],
+        ["xpath=//td/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "11e00f62-a74b-418c-af09-6dcc5f7d9d0d",
+      "comment": "",
+      "command": "click",
+      "target": "id=submit_button",
+      "targets": [
+        ["id=submit_button", "id"],
+        ["css=#submit_button", "css:finder"],
+        ["xpath=//button[@id='submit_button']", "xpath:attributes"],
+        ["xpath=//form[@id='main_form']/div[3]/button", "xpath:idRelative"],
+        ["xpath=//form/div[3]/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Submit')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }]
+  }],
+  "suites": [{
+    "id": "3379d219-75fc-4a95-a14f-fffde9310305",
+    "name": "Default Suite",
+    "persistSession": false,
+    "parallel": false,
+    "timeout": 300,
+    "tests": ["586af0e5-e9c3-40b8-8614-3e959a9cf2de"]
+  }],
+  "urls": [],
+  "plugins": []
+}

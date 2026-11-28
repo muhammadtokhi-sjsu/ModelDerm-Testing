@@ -1,0 +1,2 @@
+test_id,status,elapsed_s,triage,risk_score,model_version,pred_1,score_1,pred_2,score_2,pred_3,score_3,pred_4,score_4,pred_5,score_5
+T00001,ok,,GENERAL PHYSICIAN,Low Score - 1,v.20250626,Nonspecific (Normal) Nonspecific (normal),0.31,Orgarnoid nevus,0.20,Scar,0.18,Epidermal cyst,0.08,Congenital nevus,0.03
