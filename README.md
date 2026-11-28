@@ -1,23 +1,81 @@
 # ModelDerm × Fitzpatrick17k: automated black-box testing of a skin-disease classifier
 
-A QA test harness that evaluates the image classifier on [ModelDerm](https://www.modelderm.com) (Model Dermatology) against the labelled [Fitzpatrick17k](https://github.com/mattgroh/fitzpatrick17k) dataset. It:
+## Abstract
 
-1. builds a clean, stratified test set from the Fitzpatrick17k metadata (diagnosis, skin type, quality-control tier)
-2. recovers the images, including DermaAmin images whose original links are dead
-3. drives the ModelDerm web app with **Selenium WebDriver**, uploading each image and recording the ranked diagnoses it returns
-4. scores the predictions against the ground truth and reports accuracy **by Fitzpatrick skin type**, diagnosis group and other context
-5. runs a pass/fail **validation gate** (minimum accuracy per subgroup and a maximum gap between subgroups) that a CI job can use
+This project builds an automated black-box testing harness for ModelDerm, a public web-based skin-disease classifier. It is evaluated against the labelled Fitzpatrick17k dataset (16,577 clinical images, 114 conditions, Fitzpatrick skin types I–VI). A Python pipeline cleans the dataset's metadata and combines its two skin-type ratings into one. It also recovers images whose original source links have died: 76% of the dataset's links now return 404, and the images are recovered by matching filenames against the source site's new media index, which raises usable coverage from 24% to 82% (13,599 images across all 114 conditions). From these, the pipeline draws stratified samples balanced by diagnosis and skin-type group and gives each image a neutral filename. A Selenium WebDriver runner, built from a Selenium IDE recording, uploads each image to ModelDerm and records the ranked diagnoses, confidence scores, triage recommendation and risk score. It saves a screenshot and the page's HTML for every result, so predictions can be audited and rebuilt offline. Predictions are matched to ground truth through a configurable label map, and the harness reports top-1 and top-k accuracy by skin type and diagnosis group. A validation step then passes or fails the run against a minimum accuracy per subgroup and a maximum gap between subgroups, so it can serve as a fairness check in a CI pipeline. Piloting revealed several of the site's behaviours that the harness now handles: a minimum input size of about 250 px, which rejects about 7% of atlas images; an image-quality gate ("SUBMIT AGAIN") that declines some photos; and inconsistent result markup. It also showed that rejections and label noise in the source data need to be reported separately from misclassifications when assessing the model's accuracy and fairness across skin tones.
 
 > Built for SJSU 287 – QA and Intelligent Systems. ModelDerm is a research and information tool, not a diagnostic device. Nothing in this repo is medical advice.
 
 ---
 
+## Dependencies and installation
+
+**Required**
+
+| Dependency | Version | Notes |
+|---|---|---|
+| Python | 3.10 or newer | The data pipeline uses only the standard library |
+| [Selenium](https://pypi.org/project/selenium/) | 4.6 or newer | Only Python package needed; drives the browser |
+| Google Chrome | current | Selenium Manager downloads the matching ChromeDriver automatically |
+| PowerShell | Windows 10/11 built-in | For the `pilot*.ps1` helper scripts. The Python code is cross-platform. |
+
+Optional: [Selenium IDE](https://www.selenium.dev/selenium-ide/), the browser extension, to open or re-record `ModelDerm.side`.
+
+**Install**
+
+```powershell
+# 1. Clone the repository
+git clone <your-repo-url> ModelDerm
+cd ModelDerm
+
+# 2. (Optional) create a virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 3. Install the only Python dependency
+python -m pip install --upgrade selenium
+
+# 4. Check it worked
+python -c "import selenium; print(selenium.__version__)"
+```
+
+---
+
+## How to run
+
+Run these from the repository folder in PowerShell. `pilot.ps1` also installs Selenium if it is missing.
+
+```powershell
+# 1) First-time setup: install Selenium, fetch the CSV, build the manifest, run 1 image
+powershell -ExecutionPolicy Bypass -File .\pilot.ps1
+
+# 2) Recover dead DermaAmin links (a few minutes the first time, cached afterwards)
+python "Claude outputs\f17k_testset.py" resolve-dermaamin out\manifest.csv
+
+# 3) Second pilot: 1 image per disease, first 3 sent to ModelDerm
+powershell -ExecutionPolicy Bypass -File .\pilot2.ps1
+
+# 4) Finish the pilot (resumes where it stopped)
+python modelderm_runner.py run out\pilot2.csv upload2 predictions_pilot2.csv --evidence evidence2
+```
+
+Then fill in `label_map.csv`, score the predictions and apply the pass/fail gate (details in [Step-by-step usage](#step-by-step-usage)):
+
+```powershell
+python "Claude outputs\f17k_testset.py" score out\pilot2.csv predictions_pilot2.csv label_map.csv --by fitzpatrick_group three_partition_label
+python modelderm_runner.py validate predictions_pilot2_scored.csv --min-top3 0.5 --max-gap 0.15
+```
+
+---
+
 ## Contents
 
+- [Abstract](#abstract)
+- [Dependencies and installation](#dependencies-and-installation)
+- [How to run](#how-to-run)
+- [What it does](#what-it-does)
 - [Repository layout](#repository-layout)
 - [How it works](#how-it-works)
-- [Requirements](#requirements)
-- [Quick start](#quick-start)
 - [Step-by-step usage](#step-by-step-usage)
 - [Output files and columns](#output-files-and-columns)
 - [Known ModelDerm behaviours the harness handles](#known-modelderm-behaviours-the-harness-handles)
@@ -26,6 +84,19 @@ A QA test harness that evaluates the image classifier on [ModelDerm](https://www
 - [Limitations and responsible use](#limitations-and-responsible-use)
 - [Troubleshooting](#troubleshooting)
 - [Suggested .gitignore](#suggested-gitignore)
+- [Acknowledgements](#acknowledgements)
+
+---
+
+## What it does
+
+A QA test harness that evaluates the image classifier on [ModelDerm](https://www.modelderm.com) (Model Dermatology) against the labelled [Fitzpatrick17k](https://github.com/mattgroh/fitzpatrick17k) dataset. It:
+
+1. builds a clean, stratified test set from the Fitzpatrick17k metadata (diagnosis, skin type, quality-control tier)
+2. recovers the images, including DermaAmin images whose original links are dead
+3. drives the ModelDerm web app with **Selenium WebDriver**, uploading each image and recording the ranked diagnoses it returns
+4. scores the predictions against the ground truth and reports accuracy **by Fitzpatrick skin type**, diagnosis group and other context
+5. runs a pass/fail **validation gate** (minimum accuracy per subgroup and a maximum gap between subgroups) that a CI job can use
 
 ---
 
@@ -74,35 +145,6 @@ flowchart LR
 - **Evidence for every image.** The result page's HTML is saved, so predictions can be rebuilt offline (`reparse`) without uploading anything again.
 - **Resumable runs.** Images that finished (`ok` or a ModelDerm rejection) are skipped on the next run. Errors are retried.
 - **Polite pacing.** Images go through one at a time with a delay between them (15 s by default).
-
----
-
-## Requirements
-
-- Windows 10/11 (the scripts are PowerShell; the Python code is cross-platform)
-- Python 3.10+
-- Google Chrome. Selenium Manager downloads the matching driver automatically.
-- `pip install selenium`. Everything else is the Python standard library.
-
----
-
-## Quick start
-
-From the repository folder in PowerShell:
-
-```powershell
-# 1) First-time setup: install Selenium, fetch the CSV, build the manifest, run 1 image
-powershell -ExecutionPolicy Bypass -File .\pilot.ps1
-
-# 2) Recover dead DermaAmin links (a few minutes the first time, cached afterwards)
-python "Claude outputs\f17k_testset.py" resolve-dermaamin out\manifest.csv
-
-# 3) Second pilot: 1 image per disease, first 3 sent to ModelDerm
-powershell -ExecutionPolicy Bypass -File .\pilot2.ps1
-
-# 4) Finish the pilot (resumes where it stopped)
-python modelderm_runner.py run out\pilot2.csv upload2 predictions_pilot2.csv --evidence evidence2
-```
 
 ---
 
