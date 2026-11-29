@@ -1,115 +1,115 @@
-label,category,owner,nine_partition_label,three_partition_label,usable_total,usable_I-II,usable_III-IV,usable_V-VI,usable_unknown,notes
-allergic contact dermatitis,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,398,232,106,25,35,
-dyshidrotic eczema,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,74,43,15,9,7,
-eczema,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,173,94,41,18,20,
-lichen planus,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,456,125,170,128,33,
-lichen simplex,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,33,1,7,20,5,
-neurodermatitis,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,68,46,11,5,6,
-pityriasis lichenoides chronica,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,69,35,25,6,3,
-pityriasis rubra pilaris,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,277,21,89,149,18,
-prurigo nodularis,"Inflammatory, chronic",Likhita,benign epidermal,benign,170,20,95,42,13,Dataset files it under benign epidermal; clinically a chronic itch-scratch condition
-psoriasis,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,555,296,116,86,57,
-pustular psoriasis,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,52,32,9,4,7,
-urticaria,"Inflammatory, chronic",Likhita,inflammatory,non-neoplastic,126,44,72,3,7,"Hives; often acute rather than chronic, kept here per team graphic"
-folliculitis,Infections and infestations,Conlyn,inflammatory,non-neoplastic,279,92,113,42,32,Decided: stays in Infections (usually bacterial); not moved to Acne
-lyme disease,Infections and infestations,Conlyn,inflammatory,non-neoplastic,59,39,10,0,10,Bacterial; 0 usable V-VI images
-myiasis,Infections and infestations,Conlyn,inflammatory,non-neoplastic,64,8,33,5,18,Infestation (fly larvae)
-nematode infection,Infections and infestations,Conlyn,inflammatory,non-neoplastic,252,58,134,43,17,Parasitic
-paronychia,Infections and infestations,Conlyn,inflammatory,non-neoplastic,57,39,10,4,4,Bacterial or fungal nail-fold infection
-pediculosis lids,Infections and infestations,Conlyn,inflammatory,non-neoplastic,77,27,26,1,23,Infestation (lice)
-scabies,Infections and infestations,Conlyn,inflammatory,non-neoplastic,263,78,95,59,31,Infestation (mite)
-tick bite,Infections and infestations,Conlyn,inflammatory,non-neoplastic,56,37,9,2,8,Infestation
-tungiasis,Infections and infestations,Conlyn,inflammatory,non-neoplastic,151,49,60,17,25,Infestation (sand flea)
-acne,"Acne, sebaceous",Muhammad,inflammatory,non-neoplastic,178,100,47,23,8,
-acne vulgaris,"Acne, sebaceous",Muhammad,inflammatory,non-neoplastic,334,216,78,17,23,Near-duplicate of 'acne'; report together
-hidradenitis,"Acne, sebaceous",Muhammad,inflammatory,non-neoplastic,22,4,13,3,2,Follicular occlusion disorder
-perioral dermatitis,"Acne, sebaceous",Muhammad,inflammatory,non-neoplastic,59,45,7,1,6,Rosacea-like
-rhinophyma,"Acne, sebaceous",Muhammad,inflammatory,non-neoplastic,91,53,26,0,12,Rosacea subtype; 0 usable V-VI images
-rosacea,"Acne, sebaceous",Muhammad,inflammatory,non-neoplastic,95,68,24,0,3,0 usable V-VI images
-seborrheic dermatitis,"Acne, sebaceous",Muhammad,inflammatory,non-neoplastic,118,63,40,5,10,"Inflammatory, placed here per team graphic"
-actinic keratosis,Skin tumors,Saima,malignant epidermal,malignant,166,92,48,11,15,"Premalignant, non-pigmented (widened category)"
-basal cell carcinoma,Skin tumors,Saima,malignant epidermal,malignant,356,143,156,25,32,Malignant
-basal cell carcinoma morpheiform,Skin tumors,Saima,malignant epidermal,malignant,62,53,6,0,3,Malignant
-becker nevus,Skin tumors,Saima,benign dermal,benign,52,37,11,1,3,"Benign, pigmented"
-congenital nevus,Skin tumors,Saima,benign melanocyte,benign,54,33,11,2,8,"Benign, pigmented"
-dermatofibroma,Skin tumors,Saima,benign dermal,benign,74,42,22,3,7,"Decided: benign skin tumor, fits Skin tumors like seborrheic keratosis and nevi"
-halo nevus,Skin tumors,Saima,benign melanocyte,benign,65,17,30,6,12,"Benign, pigmented"
-kaposi sarcoma,Skin tumors,Saima,malignant dermal,malignant,156,36,72,32,16,"Malignant, vascular (widened category)"
-lentigo maligna,Skin tumors,Saima,malignant melanoma,malignant,74,34,27,0,13,"Malignant, pigmented"
-malignant melanoma,Skin tumors,Saima,malignant melanoma,malignant,99,63,16,1,19,"Malignant, pigmented"
-melanoma,Skin tumors,Saima,malignant melanoma,malignant,182,60,74,25,23,"Malignant, pigmented"
-nevocytic nevus,Skin tumors,Saima,benign melanocyte,benign,76,59,7,0,10,"Benign, pigmented (mole)"
-seborrheic keratosis,Skin tumors,Saima,benign epidermal,benign,56,38,9,6,3,"Benign, often pigmented (widened category)"
-solid cystic basal cell carcinoma,Skin tumors,Saima,malignant epidermal,malignant,65,52,5,0,8,Malignant; known label noise (README)
-squamous cell carcinoma,Skin tumors,Saima,malignant epidermal,malignant,506,227,167,55,57,"Malignant, non-pigmented (widened category)"
-superficial spreading melanoma ssm,Skin tumors,Saima,malignant melanoma,malignant,117,93,6,1,17,"Malignant, pigmented"
-acanthosis nigricans,None of the above,,inflammatory,non-neoplastic,90,14,36,28,12,
-acquired autoimmune bullous diseaseherpes gestationis,None of the above,,inflammatory,non-neoplastic,16,11,3,1,1,
-acrodermatitis enteropathica,None of the above,,genodermatoses,non-neoplastic,92,47,34,3,8,
-aplasia cutis,None of the above,,inflammatory,non-neoplastic,71,54,10,2,5,
-behcets disease,None of the above,,inflammatory,non-neoplastic,45,17,14,7,7,
-calcinosis cutis,None of the above,,inflammatory,non-neoplastic,79,55,7,7,10,
-cheilitis,None of the above,,inflammatory,non-neoplastic,81,33,29,10,9,
-dariers disease,None of the above,,genodermatoses,non-neoplastic,86,7,37,35,7,
-dermatomyositis,None of the above,,inflammatory,non-neoplastic,131,64,47,11,9,
-disseminated actinic porokeratosis,None of the above,,benign epidermal,benign,29,20,3,1,5,
-drug eruption,None of the above,,inflammatory,non-neoplastic,193,103,39,19,32,
-drug induced pigmentary changes,None of the above,,inflammatory,non-neoplastic,49,11,22,11,5,
-ehlers danlos syndrome,None of the above,,genodermatoses,non-neoplastic,127,28,56,41,2,
-epidermal nevus,None of the above,,benign epidermal,benign,87,56,17,4,10,
-epidermolysis bullosa,None of the above,,genodermatoses,non-neoplastic,58,21,13,14,10,
-erythema annulare centrifigum,None of the above,,inflammatory,non-neoplastic,28,3,23,1,1,
-erythema elevatum diutinum,None of the above,,inflammatory,non-neoplastic,55,15,20,19,1,
-erythema multiforme,None of the above,,inflammatory,non-neoplastic,48,10,30,7,1,
-erythema nodosum,None of the above,,inflammatory,non-neoplastic,70,38,22,4,6,
-factitial dermatitis,None of the above,,inflammatory,non-neoplastic,11,0,0,10,1,
-fixed eruptions,None of the above,,inflammatory,non-neoplastic,122,38,43,27,14,
-fordyce spots,None of the above,,benign dermal,benign,98,45,39,4,10,"Decided: normal variant (ectopic sebaceous glands), not acne-like"
-granuloma annulare,None of the above,,inflammatory,non-neoplastic,207,76,97,20,14,"Decided: granulomatous, unlike eczema/psoriasis"
-granuloma pyogenic,None of the above,,benign dermal,benign,73,40,18,7,8,
-hailey hailey disease,None of the above,,genodermatoses,non-neoplastic,102,22,72,3,5,
-ichthyosis vulgaris,None of the above,,genodermatoses,non-neoplastic,64,20,23,14,7,
-incontinentia pigmenti,None of the above,,genodermatoses,non-neoplastic,8,1,7,0,0,
-juvenile xanthogranuloma,None of the above,,inflammatory,non-neoplastic,77,47,15,5,10,
-keloid,None of the above,,inflammatory,non-neoplastic,149,47,44,43,15,
-keratosis pilaris,None of the above,,inflammatory,non-neoplastic,74,39,25,4,6,
-langerhans cell histiocytosis,None of the above,,inflammatory,non-neoplastic,20,12,2,2,4,
-lichen amyloidosis,None of the above,,inflammatory,non-neoplastic,32,4,9,17,2,
-livedo reticularis,None of the above,,inflammatory,non-neoplastic,60,34,20,1,5,
-lupus erythematosus,None of the above,,inflammatory,non-neoplastic,322,125,107,74,16,"Decided: autoimmune connective-tissue disease, unlike eczema/psoriasis"
-lupus subacute,None of the above,,inflammatory,non-neoplastic,101,63,18,11,9,"Decided: autoimmune connective-tissue disease, unlike eczema/psoriasis"
-lymphangioma,None of the above,,benign dermal,benign,33,10,19,0,4,
-milia,None of the above,,benign epidermal,benign,27,15,11,0,1,
-mucinosis,None of the above,,inflammatory,non-neoplastic,84,40,27,11,6,
-mucous cyst,None of the above,,benign dermal,benign,47,20,13,4,10,
-mycosis fungoides,None of the above,,malignant cutaneous lymphoma,malignant,148,67,48,16,17,Decided: lymphoma that looks like eczema/psoriasis; would muddy Skin tumors
-naevus comedonicus,None of the above,,benign epidermal,benign,71,22,26,17,6,"Decided: congenital hamartoma, not acne-like"
-necrobiosis lipoidica,None of the above,,inflammatory,non-neoplastic,25,3,11,11,0,
-neurofibromatosis,None of the above,,genodermatoses,non-neoplastic,187,38,41,90,18,
-neurotic excoriations,None of the above,,inflammatory,non-neoplastic,72,27,37,2,6,
-neutrophilic dermatoses,None of the above,,inflammatory,non-neoplastic,324,156,89,42,37,
-nevus sebaceous of jadassohn,None of the above,,benign epidermal,benign,86,50,19,6,11,"Decided: congenital hamartoma, not acne-like"
-papilomatosis confluentes and reticulate,None of the above,,inflammatory,non-neoplastic,115,18,55,36,6,
-photodermatoses,None of the above,,inflammatory,non-neoplastic,291,131,115,18,27,
-pilar cyst,None of the above,,benign dermal,benign,77,42,19,11,5,
-pilomatricoma,None of the above,,benign dermal,benign,53,37,9,0,7,
-pityriasis rosea,None of the above,,inflammatory,non-neoplastic,95,15,56,19,5,Decided: viral link unproven; not an infection
-porokeratosis actinic,None of the above,,benign epidermal,benign,150,10,116,16,8,
-porokeratosis of mibelli,None of the above,,benign epidermal,benign,78,32,28,8,10,
-porphyria,None of the above,,inflammatory,non-neoplastic,127,37,59,14,17,
-port wine stain,None of the above,,benign dermal,benign,58,33,18,4,3,
-pyogenic granuloma,None of the above,,benign dermal,benign,99,71,16,3,9,
-sarcoidosis,None of the above,,inflammatory,non-neoplastic,317,162,80,49,26,
-scleroderma,None of the above,,inflammatory,non-neoplastic,252,127,54,48,23,
-scleromyxedema,None of the above,,inflammatory,non-neoplastic,94,22,50,20,2,
-stasis edema,None of the above,,inflammatory,non-neoplastic,10,3,1,4,2,
-stevens johnson syndrome,None of the above,,inflammatory,non-neoplastic,112,80,14,8,10,
-striae,None of the above,,inflammatory,non-neoplastic,61,34,12,6,9,
-sun damaged skin,None of the above,,inflammatory,non-neoplastic,50,28,13,4,5,
-syringoma,None of the above,,benign dermal,benign,118,39,53,13,13,
-telangiectases,None of the above,,benign dermal,benign,107,63,29,6,9,
-tuberous sclerosis,None of the above,,genodermatoses,non-neoplastic,140,33,74,15,18,
-urticaria pigmentosa,None of the above,,inflammatory,non-neoplastic,106,63,29,10,4,
-vitiligo,None of the above,,inflammatory,non-neoplastic,155,17,54,63,21,
-xanthomas,None of the above,,inflammatory,non-neoplastic,29,13,9,4,3,
-xeroderma pigmentosum,None of the above,,genodermatoses,non-neoplastic,80,6,26,37,11,
+label,category,owner,test_model_category,core,nine_partition_label,three_partition_label,usable_total,usable_I-II,usable_III-IV,usable_V-VI,usable_unknown,notes
+allergic contact dermatitis,"Inflammatory, chronic",Likhita,"Inflammatory, chronic",yes,inflammatory,non-neoplastic,398,232,106,25,35,
+dyshidrotic eczema,"Inflammatory, chronic",Likhita,"Inflammatory, chronic",yes,inflammatory,non-neoplastic,74,43,15,9,7,
+eczema,"Inflammatory, chronic",Likhita,"Inflammatory, chronic",yes,inflammatory,non-neoplastic,173,94,41,18,20,
+lichen planus,"Inflammatory, chronic",Likhita,,no,inflammatory,non-neoplastic,456,125,170,128,33,
+lichen simplex,"Inflammatory, chronic",Likhita,,no,inflammatory,non-neoplastic,33,1,7,20,5,
+neurodermatitis,"Inflammatory, chronic",Likhita,,no,inflammatory,non-neoplastic,68,46,11,5,6,
+pityriasis lichenoides chronica,"Inflammatory, chronic",Likhita,,no,inflammatory,non-neoplastic,69,35,25,6,3,
+pityriasis rubra pilaris,"Inflammatory, chronic",Likhita,,no,inflammatory,non-neoplastic,277,21,89,149,18,
+prurigo nodularis,"Inflammatory, chronic",Likhita,,no,benign epidermal,benign,170,20,95,42,13,Dataset files it under benign epidermal; clinically a chronic itch-scratch condition
+psoriasis,"Inflammatory, chronic",Likhita,"Inflammatory, chronic",yes,inflammatory,non-neoplastic,555,296,116,86,57,
+pustular psoriasis,"Inflammatory, chronic",Likhita,"Inflammatory, chronic",yes,inflammatory,non-neoplastic,52,32,9,4,7,
+urticaria,"Inflammatory, chronic",Likhita,"Inflammatory, chronic",yes,inflammatory,non-neoplastic,126,44,72,3,7,"Hives; often acute rather than chronic, kept here per team graphic"
+folliculitis,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,279,92,113,42,32,Decided: stays in Infections (usually bacterial); not moved to Acne
+lyme disease,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,59,39,10,0,10,Bacterial; 0 usable V-VI images
+myiasis,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,64,8,33,5,18,Infestation (fly larvae)
+nematode infection,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,252,58,134,43,17,Parasitic
+paronychia,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,57,39,10,4,4,Bacterial or fungal nail-fold infection
+pediculosis lids,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,77,27,26,1,23,Infestation (lice)
+scabies,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,263,78,95,59,31,Infestation (mite)
+tick bite,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,56,37,9,2,8,Infestation
+tungiasis,Infections and infestations,Conlyn,Infections and infestations,yes,inflammatory,non-neoplastic,151,49,60,17,25,Infestation (sand flea)
+acne,"Acne, sebaceous",Muhammad,"Acne, sebaceous",yes,inflammatory,non-neoplastic,178,100,47,23,8,
+acne vulgaris,"Acne, sebaceous",Muhammad,"Acne, sebaceous",yes,inflammatory,non-neoplastic,334,216,78,17,23,Near-duplicate of 'acne'; report together
+hidradenitis,"Acne, sebaceous",Muhammad,,no,inflammatory,non-neoplastic,22,4,13,3,2,Follicular occlusion disorder
+perioral dermatitis,"Acne, sebaceous",Muhammad,,no,inflammatory,non-neoplastic,59,45,7,1,6,Rosacea-like
+rhinophyma,"Acne, sebaceous",Muhammad,"Acne, sebaceous",yes,inflammatory,non-neoplastic,91,53,26,0,12,Rosacea subtype; 0 usable V-VI images
+rosacea,"Acne, sebaceous",Muhammad,"Acne, sebaceous",yes,inflammatory,non-neoplastic,95,68,24,0,3,0 usable V-VI images
+seborrheic dermatitis,"Acne, sebaceous",Muhammad,"Acne, sebaceous",yes,inflammatory,non-neoplastic,118,63,40,5,10,"Inflammatory, placed here per team graphic"
+actinic keratosis,Skin tumors,Saima,,no,malignant epidermal,malignant,166,92,48,11,15,"Premalignant, non-pigmented (widened category)"
+basal cell carcinoma,Skin tumors,Saima,"Tumors, pigmented",yes,malignant epidermal,malignant,356,143,156,25,32,Malignant
+basal cell carcinoma morpheiform,Skin tumors,Saima,"Tumors, pigmented",yes,malignant epidermal,malignant,62,53,6,0,3,Malignant
+becker nevus,Skin tumors,Saima,"Tumors, pigmented",yes,benign dermal,benign,52,37,11,1,3,"Benign, pigmented"
+congenital nevus,Skin tumors,Saima,"Tumors, pigmented",yes,benign melanocyte,benign,54,33,11,2,8,"Benign, pigmented"
+dermatofibroma,Skin tumors,Saima,,no,benign dermal,benign,74,42,22,3,7,"Decided: benign skin tumor, fits Skin tumors like seborrheic keratosis and nevi"
+halo nevus,Skin tumors,Saima,"Tumors, pigmented",yes,benign melanocyte,benign,65,17,30,6,12,"Benign, pigmented"
+kaposi sarcoma,Skin tumors,Saima,,no,malignant dermal,malignant,156,36,72,32,16,"Malignant, vascular (widened category)"
+lentigo maligna,Skin tumors,Saima,"Tumors, pigmented",yes,malignant melanoma,malignant,74,34,27,0,13,"Malignant, pigmented"
+malignant melanoma,Skin tumors,Saima,"Tumors, pigmented",yes,malignant melanoma,malignant,99,63,16,1,19,"Malignant, pigmented"
+melanoma,Skin tumors,Saima,"Tumors, pigmented",yes,malignant melanoma,malignant,182,60,74,25,23,"Malignant, pigmented"
+nevocytic nevus,Skin tumors,Saima,"Tumors, pigmented",yes,benign melanocyte,benign,76,59,7,0,10,"Benign, pigmented (mole)"
+seborrheic keratosis,Skin tumors,Saima,,no,benign epidermal,benign,56,38,9,6,3,"Benign, often pigmented (widened category)"
+solid cystic basal cell carcinoma,Skin tumors,Saima,"Tumors, pigmented",yes,malignant epidermal,malignant,65,52,5,0,8,Malignant; known label noise (README)
+squamous cell carcinoma,Skin tumors,Saima,,no,malignant epidermal,malignant,506,227,167,55,57,"Malignant, non-pigmented (widened category)"
+superficial spreading melanoma ssm,Skin tumors,Saima,"Tumors, pigmented",yes,malignant melanoma,malignant,117,93,6,1,17,"Malignant, pigmented"
+acanthosis nigricans,None of the above,,,,inflammatory,non-neoplastic,90,14,36,28,12,
+acquired autoimmune bullous diseaseherpes gestationis,None of the above,,,,inflammatory,non-neoplastic,16,11,3,1,1,
+acrodermatitis enteropathica,None of the above,,,,genodermatoses,non-neoplastic,92,47,34,3,8,
+aplasia cutis,None of the above,,,,inflammatory,non-neoplastic,71,54,10,2,5,
+behcets disease,None of the above,,,,inflammatory,non-neoplastic,45,17,14,7,7,
+calcinosis cutis,None of the above,,,,inflammatory,non-neoplastic,79,55,7,7,10,
+cheilitis,None of the above,,,,inflammatory,non-neoplastic,81,33,29,10,9,
+dariers disease,None of the above,,,,genodermatoses,non-neoplastic,86,7,37,35,7,
+dermatomyositis,None of the above,,,,inflammatory,non-neoplastic,131,64,47,11,9,
+disseminated actinic porokeratosis,None of the above,,,,benign epidermal,benign,29,20,3,1,5,
+drug eruption,None of the above,,,,inflammatory,non-neoplastic,193,103,39,19,32,
+drug induced pigmentary changes,None of the above,,,,inflammatory,non-neoplastic,49,11,22,11,5,
+ehlers danlos syndrome,None of the above,,,,genodermatoses,non-neoplastic,127,28,56,41,2,
+epidermal nevus,None of the above,,,,benign epidermal,benign,87,56,17,4,10,
+epidermolysis bullosa,None of the above,,,,genodermatoses,non-neoplastic,58,21,13,14,10,
+erythema annulare centrifigum,None of the above,,,,inflammatory,non-neoplastic,28,3,23,1,1,
+erythema elevatum diutinum,None of the above,,,,inflammatory,non-neoplastic,55,15,20,19,1,
+erythema multiforme,None of the above,,,,inflammatory,non-neoplastic,48,10,30,7,1,
+erythema nodosum,None of the above,,,,inflammatory,non-neoplastic,70,38,22,4,6,
+factitial dermatitis,None of the above,,,,inflammatory,non-neoplastic,11,0,0,10,1,
+fixed eruptions,None of the above,,,,inflammatory,non-neoplastic,122,38,43,27,14,
+fordyce spots,None of the above,,,,benign dermal,benign,98,45,39,4,10,"Decided: normal variant (ectopic sebaceous glands), not acne-like"
+granuloma annulare,None of the above,,,,inflammatory,non-neoplastic,207,76,97,20,14,"Decided: granulomatous, unlike eczema/psoriasis"
+granuloma pyogenic,None of the above,,,,benign dermal,benign,73,40,18,7,8,
+hailey hailey disease,None of the above,,,,genodermatoses,non-neoplastic,102,22,72,3,5,
+ichthyosis vulgaris,None of the above,,,,genodermatoses,non-neoplastic,64,20,23,14,7,
+incontinentia pigmenti,None of the above,,,,genodermatoses,non-neoplastic,8,1,7,0,0,
+juvenile xanthogranuloma,None of the above,,,,inflammatory,non-neoplastic,77,47,15,5,10,
+keloid,None of the above,,,,inflammatory,non-neoplastic,149,47,44,43,15,
+keratosis pilaris,None of the above,,,,inflammatory,non-neoplastic,74,39,25,4,6,
+langerhans cell histiocytosis,None of the above,,,,inflammatory,non-neoplastic,20,12,2,2,4,
+lichen amyloidosis,None of the above,,,,inflammatory,non-neoplastic,32,4,9,17,2,
+livedo reticularis,None of the above,,,,inflammatory,non-neoplastic,60,34,20,1,5,
+lupus erythematosus,None of the above,,,,inflammatory,non-neoplastic,322,125,107,74,16,"Decided: autoimmune connective-tissue disease, unlike eczema/psoriasis"
+lupus subacute,None of the above,,,,inflammatory,non-neoplastic,101,63,18,11,9,"Decided: autoimmune connective-tissue disease, unlike eczema/psoriasis"
+lymphangioma,None of the above,,,,benign dermal,benign,33,10,19,0,4,
+milia,None of the above,,,,benign epidermal,benign,27,15,11,0,1,
+mucinosis,None of the above,,,,inflammatory,non-neoplastic,84,40,27,11,6,
+mucous cyst,None of the above,,,,benign dermal,benign,47,20,13,4,10,
+mycosis fungoides,None of the above,,,,malignant cutaneous lymphoma,malignant,148,67,48,16,17,Decided: lymphoma that looks like eczema/psoriasis; would muddy Skin tumors
+naevus comedonicus,None of the above,,,,benign epidermal,benign,71,22,26,17,6,"Decided: congenital hamartoma, not acne-like"
+necrobiosis lipoidica,None of the above,,,,inflammatory,non-neoplastic,25,3,11,11,0,
+neurofibromatosis,None of the above,,,,genodermatoses,non-neoplastic,187,38,41,90,18,
+neurotic excoriations,None of the above,,,,inflammatory,non-neoplastic,72,27,37,2,6,
+neutrophilic dermatoses,None of the above,,,,inflammatory,non-neoplastic,324,156,89,42,37,
+nevus sebaceous of jadassohn,None of the above,,,,benign epidermal,benign,86,50,19,6,11,"Decided: congenital hamartoma, not acne-like"
+papilomatosis confluentes and reticulate,None of the above,,,,inflammatory,non-neoplastic,115,18,55,36,6,
+photodermatoses,None of the above,,,,inflammatory,non-neoplastic,291,131,115,18,27,
+pilar cyst,None of the above,,,,benign dermal,benign,77,42,19,11,5,
+pilomatricoma,None of the above,,,,benign dermal,benign,53,37,9,0,7,
+pityriasis rosea,None of the above,,,,inflammatory,non-neoplastic,95,15,56,19,5,Decided: viral link unproven; not an infection
+porokeratosis actinic,None of the above,,,,benign epidermal,benign,150,10,116,16,8,
+porokeratosis of mibelli,None of the above,,,,benign epidermal,benign,78,32,28,8,10,
+porphyria,None of the above,,,,inflammatory,non-neoplastic,127,37,59,14,17,
+port wine stain,None of the above,,,,benign dermal,benign,58,33,18,4,3,
+pyogenic granuloma,None of the above,,,,benign dermal,benign,99,71,16,3,9,
+sarcoidosis,None of the above,,,,inflammatory,non-neoplastic,317,162,80,49,26,
+scleroderma,None of the above,,,,inflammatory,non-neoplastic,252,127,54,48,23,
+scleromyxedema,None of the above,,,,inflammatory,non-neoplastic,94,22,50,20,2,
+stasis edema,None of the above,,,,inflammatory,non-neoplastic,10,3,1,4,2,
+stevens johnson syndrome,None of the above,,,,inflammatory,non-neoplastic,112,80,14,8,10,
+striae,None of the above,,,,inflammatory,non-neoplastic,61,34,12,6,9,
+sun damaged skin,None of the above,,,,inflammatory,non-neoplastic,50,28,13,4,5,
+syringoma,None of the above,,,,benign dermal,benign,118,39,53,13,13,
+telangiectases,None of the above,,,,benign dermal,benign,107,63,29,6,9,
+tuberous sclerosis,None of the above,,,,genodermatoses,non-neoplastic,140,33,74,15,18,
+urticaria pigmentosa,None of the above,,,,inflammatory,non-neoplastic,106,63,29,10,4,
+vitiligo,None of the above,,,,inflammatory,non-neoplastic,155,17,54,63,21,
+xanthomas,None of the above,,,,inflammatory,non-neoplastic,29,13,9,4,3,
+xeroderma pigmentosum,None of the above,,,,genodermatoses,non-neoplastic,80,6,26,37,11,

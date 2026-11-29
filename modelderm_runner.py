@@ -193,13 +193,46 @@ def image_size(path):
     return None
 
 
+# ModelDerm's server sometimes answers with this alert instead of a result. It may mean the file is
+# rejected (image-specific) or that the service is limiting heavy use (throttling); see PLAN.md.
+SERVER_ERR_RE = re.compile(r"ERROR_INVALID_CONTENTS|error occurred during processing", re.I)
+
+
+def server_error_history(path):
+    """test_ids whose final status in an earlier run was a server-side processing error."""
+    seen = set()
+    if os.path.exists(path):
+        for r in csv.DictReader(open(path, newline="", encoding="utf-8")):
+            if SERVER_ERR_RE.search(r.get("status", "")):
+                seen.add(r["test_id"])
+    return seen
+
+
+def iso(t):
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t))
+
+
 def cmd_run(a):
     rows = list(csv.DictReader(open(a.test_set, newline="", encoding="utf-8")))
     done = load_done(a.predictions)                     # resume support
     todo = [r for r in rows if r["test_id"] not in done][: a.limit or None]
+    known_bad = server_error_history(a.predictions)
+    # images that already failed with a server error go last, so a restart begins with fresh images
+    todo.sort(key=lambda r: r["test_id"] in known_bad)
     os.makedirs(a.evidence, exist_ok=True)
     new_file = not os.path.exists(a.predictions)
     fields = pred_fields(a.topk)
+    # attempt-level log (every try, with timestamps) so throttling can be told apart from bad files later
+    att_path = os.path.splitext(a.predictions)[0] + "_attempts.csv"
+    new_att = not os.path.exists(att_path)
+    af = open(att_path, "a", newline="", encoding="utf-8"); aw = csv.writer(af)
+    if new_att:
+        aw.writerow(["test_id", "attempt", "started_at", "finished_at", "outcome", "message", "previously_failed"])
+
+    def log_attempt(tid, n, t0, outcome, msg=""):
+        aw.writerow([tid, n, iso(t0), iso(time.time()), outcome, str(msg)[:200], int(tid in known_bad)]); af.flush()
+
+    streak = trips = 0
     driver = make_driver(a.headless)
     try:
         with open(a.predictions, "a", newline="", encoding="utf-8") as f:
@@ -213,11 +246,12 @@ def cmd_run(a):
                 size = image_size(img)
                 if size and min(size) < a.min_side:
                     rec.update(status="rejected_too_small", elapsed_s=0)
-                    w.writerow(rec); f.flush()
+                    w.writerow(rec); f.flush(); log_attempt(r["test_id"], 0, t0, "rejected_too_small", f"{size[0]}x{size[1]}")
                     print(f"[{n}/{len(todo)}] {r['test_id']} skipped: {size[0]}x{size[1]} < {a.min_side}px "
                           f"(ModelDerm rejects it)")
                     continue
                 for attempt in range(1, a.retries + 2):
+                    ta = time.time()
                     try:
                         res, page = analyze_one(driver, img, a.timeout, a.topk)
                         with open(os.path.join(a.evidence, r["test_id"] + ".html"), "w",
@@ -225,25 +259,27 @@ def cmd_run(a):
                             hf.write(page)
                         if res.get("outcome") == "submit_again":
                             # model declined the image (quality gate) - a valid outcome, not retried
-                            rec["status"] = "rejected_quality"
+                            rec["status"] = "rejected_quality"; log_attempt(r["test_id"], attempt, ta, "rejected_quality")
                             break
                         if not res["preds"]:
                             raise RuntimeError("no result items found")
                         rec.update(to_record(res, a.topk))
-                        rec["status"] = "ok"
+                        rec["status"] = "ok"; log_attempt(r["test_id"], attempt, ta, "ok")
                         break
                     except SiteError as e:
                         if "too small" in str(e).lower():
                             # deterministic input-validation rejection: record it, don't retry
-                            rec["status"] = "rejected_too_small"
+                            rec["status"] = "rejected_too_small"; log_attempt(r["test_id"], attempt, ta, "rejected_too_small", e)
                             print(f"    rejected by ModelDerm: image too small")
                             break
                         rec["status"] = f"error: SiteError: {str(e)[:100]}"
+                        log_attempt(r["test_id"], attempt, ta, "server_error" if SERVER_ERR_RE.search(str(e)) else "site_error", e)
                         print(f"    attempt {attempt}: {rec['status']}")
                         if attempt <= a.retries:
                             time.sleep(min(a.delay, 15))
                     except Exception as e:
                         rec["status"] = f"error: {type(e).__name__}: {str(e)[:100]}"
+                        log_attempt(r["test_id"], attempt, ta, "error", f"{type(e).__name__}: {e}")
                         print(f"    attempt {attempt}: {rec['status']}")
                         try:   # keep what the page looked like when it failed
                             check_alert(driver)
@@ -263,11 +299,27 @@ def cmd_run(a):
                 driver.save_screenshot(os.path.join(a.evidence, r["test_id"] + ".png"))
                 w.writerow(rec); f.flush()
                 print(f"[{n}/{len(todo)}] {r['test_id']} {rec['status']} {rec.get('pred_1', '')}")
+                # throttling guard: several *new* images in a row ending in a server error suggests the
+                # service is limiting us rather than rejecting particular files. Pause once; stop if it repeats.
+                if SERVER_ERR_RE.search(rec["status"]) and r["test_id"] not in known_bad:
+                    streak += 1
+                elif rec["status"] == "ok" or rec["status"].startswith("rejected"):
+                    streak = 0
+                if a.breaker and streak >= a.breaker:
+                    trips += 1
+                    if trips > 1:
+                        print(f"!! {streak} new images in a row failed again after a pause: ModelDerm may be limiting "
+                              f"requests. Stopping. Resume later or contact the operator; don't work around it.")
+                        break
+                    print(f"!! {streak} new images in a row failed with a server error: possible throttling. "
+                          f"Pausing {a.breaker_pause:g}s before continuing.", flush=True)
+                    time.sleep(a.breaker_pause); streak = 0
+                    continue
                 if n < len(todo) and a.delay > 0:
                     print(f"    waiting {a.delay:g}s before next image (--delay)", flush=True)
                     time.sleep(a.delay)
     finally:
-        driver.quit()
+        driver.quit(); af.close()
 
 
 def pred_fields(topk):
@@ -328,6 +380,9 @@ def main():
     p.add_argument("--min-side", type=int, default=MIN_SIDE, help="skip images whose short side is smaller")
     p.add_argument("--retries", type=int, default=1); p.add_argument("--limit", type=int, default=0)
     p.add_argument("--evidence", default="evidence"); p.add_argument("--headless", action="store_true")
+    p.add_argument("--breaker", type=int, default=5,
+                   help="pause after this many new images in a row fail with a server error (0 = off)")
+    p.add_argument("--breaker-pause", type=float, default=600, help="seconds to pause when the breaker trips")
     p.set_defaults(fn=cmd_run)
     p = sp.add_parser("reparse"); p.add_argument("evidence"); p.add_argument("predictions")
     p.add_argument("--topk", type=int, default=5); p.set_defaults(fn=cmd_reparse)

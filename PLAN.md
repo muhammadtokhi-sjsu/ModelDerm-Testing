@@ -13,10 +13,11 @@ This plan moves the project from the pilot (one image per disease) to a **target
 | 0 | Housekeeping: commit pilot 2 results, add `.gitignore` | Claude | clean branch | done |
 | 1 | Map the 114 labels to the 4 categories | Claude drafts, team reviews | `out/categories.csv` | done |
 | 2 | Re-sample the study set from the manifest | Claude builds, you download | `out/study.csv`, `upload3/` | done |
-| 3 | Run ModelDerm on the study set | You (runs on your PC) | `predictions_study.csv`, `evidence3/` | ~2.9 h unattended |
+| 3 | Run ModelDerm on the study set | You (runs on your PC) | `predictions_study.csv`, `predictions_study_attempts.csv`, `evidence3/` | **paused: ModelDerm throttling** (159 of 516 done; see below) |
+| 3b | Edited-image condition test (blur, lighting, framing) | Claude builds, you run | `upload_edits/`, `predictions_edits.csv` | ~70 min unattended |
 | 4 | Context labels (AI-derived) | Claude | `review/annotations.csv` | done (AI-derived, not human-verified) |
 | 5 | Label map: ModelDerm names to Fitzpatrick labels | Claude | `label_map.csv` | done (AI-derived, not human-verified) |
-| 6 | Scoring with more metrics (Option A) | Claude | `predictions_study_scored.csv` | — |
+| 6 | Scoring with more metrics (Option A) | Claude | `reports/` (scored_images, metrics, consistency, summary.md) | built and tested on partial data; final run after step 3 |
 | 7 | Pass/fail gates (Option C) | Claude | `reports/validation.md` | — |
 | 8 | PNG charts (Option 1) | Claude | `reports/*.png` | — |
 | 9 | Interactive dashboard (Option 3) | Claude | private dashboard link | — |
@@ -26,10 +27,35 @@ Steps 3 and 4 can run at the same time. Step 4 only needs the images, not ModelD
 
 ---
 
-## Open decisions (defaults used in this plan)
+## Decisions
 
-| Decision | Default assumed here |
+Aligned with the team's **test model** (disease-category diagram and image-context diagram) on 2026-11-29.
+
+| Topic | Decision |
 |---|---|
+| Images per category × skin-type group | 43 sampled (516 total) |
+| Main results | **Core labels only**, the labels that match the test model's categories. The other labels are reported as **supplementary** results. All 516 images are uploaded either way. |
+| Infections | The test model's examples (warts, shingles, ringworm) are **not in Fitzpatrick17k**. The category is kept as **Infections and infestations**, all nine of its labels count as core, and ModelDerm's failure on infestations is a key finding. |
+| Tumors | Core = **Tumors, pigmented** as in the test model (melanoma, basal cell carcinoma, nevi). SCC, actinic keratosis, seborrheic keratosis, Kaposi sarcoma and dermatofibroma are supplementary. |
+| Borderline labels | Category coherence over group size (step 1) |
+| Body part | Report **all 10 detailed values**: face, scalp, torso, arms & legs, hands & feet, skin folds, genital/groin, oral/lips/mucosa, generalized, unclear |
+| Resolution | Existing data only. **Below minimum:** pilot 2 (7 images under 250 px, refused by ModelDerm). **Exactly minimum:** 250–300 px short side (33 study images). **Adequate:** over 300 px (483). |
+| Sharpness, lighting, framing | Tested with **edited copies** of 40 study images (new step 3b), since atlas photos almost never show these conditions |
+| Skin tone | Fitzpatrick I–II / III–IV / V–VI; V–VI is the under-represented group |
+| Unknown skin type | Excluded from sampling |
+
+**Core images per group** (exact copies removed):
+
+| Test-model category | I–II | III–IV | V–VI |
+|---|---|---|---|
+| Inflammatory, chronic | 20 | 20 | 21 |
+| Infections and infestations | 42 | 40 | 42 |
+| Acne, sebaceous | 33 | 31 | 37 |
+| Tumors, pigmented | 31 | 32 | **20** |
+
+That's 380 core images and 136 supplementary. Groups are uneven (20–42), so confidence intervals matter more than raw gaps.
+
+---|---|
 | Images per category × skin-type group | **40** (480 total). Alternative: 25 (300 total) |
 | Name of the "Infections, viral" category | **Infections and infestations**. The dataset has no warts, shingles or ringworm labels. |
 | Squamous cell carcinoma, actinic keratosis, seborrheic keratosis, Kaposi sarcoma | Widen "Tumors, pigmented" to **Skin tumors** and include them. This lifts the V–VI tumor pool from 61 to 165 images. |
@@ -57,7 +83,9 @@ Map each of the 114 Fitzpatrick labels to one category. Category comes from the 
 
 **Deliverable:** `out/categories.csv`, one row per label: `label, category, owner`, the dataset's own groupings, usable image counts per skin-type group, and `notes`. Rows are sorted by category. Borderline calls are marked `REVIEW:` in `notes` and listed first in each category. Each owner checks their own rows. To move a label, edit its `category` and `owner` cells.
 
-**Status (2026-11-29):** done. 44 labels in the four categories, 70 in None of the above. Borderline labels were decided in favour of **category coherence over group size**: only dermatofibroma moved (into Skin tumors), and the reason for each decision is in `notes`.
+**Status (2026-11-29):** done. 44 labels in the four categories, 70 in None of the above. **Core flag added:** `core` = yes/no and `test_model_category` mark the labels that match the test model (see Decisions). The core labels are: Inflammatory: eczema, dyshidrotic eczema, allergic contact dermatitis, psoriasis, pustular psoriasis, urticaria. Infections: all nine. Acne: acne, acne vulgaris, rosacea, rhinophyma, seborrheic dermatitis. Tumors, pigmented: four melanoma, three basal cell carcinoma and four nevus labels.
+
+Earlier note: Borderline labels were decided in favour of **category coherence over group size**: only dermatofibroma moved (into Skin tumors), and the reason for each decision is in `notes`.
 
 **Consequence for step 2:** Acne, sebaceous has only 49 usable V–VI images. Sample all 49 and accept that this group will end up with about 40 usable results after rejections. Report it as the smallest group.
 
@@ -106,6 +134,77 @@ python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evi
 - Rejections ("SUBMIT AGAIN", too small) are logged as their own statuses and reported separately from misclassifications.
 - **Before a run this size**, consider letting ModelDerm's operator know, as the README suggests.
 
+### Service-side errors and possible throttling
+
+**What happened (2026-11-29).** From about image 150, ModelDerm sometimes answered with the alert *"An error occurred during processing … ERROR_INVALID_CONTENTS"* instead of a result. Six images so far (T00156, T00159–T00162, T00168) never succeeded, even across restarts and with a 30-second gap. Images between them kept succeeding.
+
+**Conclusion: throttling (likely).** A manual test at 13:43 settled it. **T00157, which ModelDerm had analysed successfully earlier, failed with the same error when uploaded by hand.** So the service is refusing uploads in general, not particular files. About 150 images went through in the first hour (one every ~20 s, starting 12:24). Refusals began around 13:15 and became near-total by 13:40. The earlier interleaved successes were most likely the limit starting to apply gradually. All failures from that period are labelled `possibly_throttled`, not `server_rejected`.
+
+**Plan for the remaining ~357 images:**
+1. **Stop the run** and let the limit reset. Don't keep sending requests while refused.
+2. **Before resuming,** upload one known-good image by hand (e.g. T00157). Resume only if it works.
+3. **Resume in smaller, slower sessions** that stay well under the observed rate:
+   `python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evidence evidence3 --delay 60 --limit 80`
+   That's about 80 images per session (~1.5 h at one per minute), with a long break between sessions (e.g. a few hours, or one session per day). The throttling guard stops a session if refusals return. The previously refused images are at the end of the queue and get retried in the last session.
+4. **Contact the operator.** Email the ModelDerm team, explain the university QA study, and ask about acceptable volume or a research endpoint. Their answer goes in the write-up.
+5. **Step 3b (200 edited images) waits** until the main run is done. Run it under the same session limits, or shrink it if time is short.
+
+At this pace the main run needs about 4–5 sessions. Results so far (159 images) can be used to keep building and testing steps 6–9 in the meantime.
+
+**Original two explanations** (kept for the record):
+
+
+
+| Explanation | Supporting evidence | Against |
+|---|---|---|
+| **Image-specific rejection:** the server can't process these files | Same images fail in every session; neighbours succeed; a fresh image (T00166) succeeded right after five failures | Files look ordinary (normal JPEG, size and metadata) |
+| **Throttling:** the service limits heavy use and reports it with a misleading message | Failures began after about 150 uploads in an hour | Interleaved successes; a longer gap didn't help |
+
+**Runner safeguards** (`modelderm_runner.py`; both copies updated; active from the next restart):
+- **Every attempt is logged** with start and finish times to `predictions_study_attempts.csv`. Outcomes are `ok`, `rejected_quality`, `rejected_too_small`, `server_error`, `site_error` or `error`. Timing patterns are what separate throttling (failures clustered in time, across many images) from bad files (the same images fail whenever they're tried).
+- **Images that already failed with a server error go to the end** of the queue on restart, so a restart no longer opens with minutes of known failures.
+- **Throttling guard:** if 5 *new* images in a row end in a server error (`--breaker 5`), the runner pauses 10 minutes (`--breaker-pause 600`). If it happens again after the pause, it **stops** with a message.
+- **Policy:** if the service is limiting use, we respect it. No switching networks, browsers or accounts to get around it. Instead, slow down, spread the remaining images over sessions, and contact the operator (see Limitations in the README).
+
+**Checks still to run:**
+1. ~~Re-send a previously successful image by hand.~~ **Done 13:43: it failed, so throttling is likely.**
+2. *(Lower priority now that throttling is likely.)* After the main run, retry any failures that remain with re-saved plain-JPEG copies:
+   `python modelderm_runner.py run out\retry_reencoded.csv upload3_reencoded predictions_study.csv --evidence evidence3` (add T00168 and any later failures to `out/retry_reencoded.csv` first).
+
+**How these outcomes are labelled in step 6** (from `predictions_study.csv` plus the attempts log):
+
+| Outcome label | Rule | Used in accuracy? |
+|---|---|---|
+| `ok` | Got a result | yes |
+| `ok_after_server_error` | Server error(s), then a result on a later try | yes, flagged |
+| `rejected_quality` / `rejected_too_small` | ModelDerm's own gates | no; reported as rejection rates |
+| `server_rejected` | Never succeeded after tries in at least 2 separate sessions, including the re-saved copy, with no throttling signs at the time | no; reported as a third rejection type, by group |
+| `possibly_throttled` | Server errors inside a burst (the guard tripped, or most images in that time window failed), never successfully retried | no; excluded and listed. Retry in a later session if possible |
+| `error_other` | Timeouts and other script or site errors | no; listed |
+
+Rejection rates are reported per category and per skin type, as rejections may not be evenly spread. A sensitivity line also shows accuracy with all server rejections counted as misses.
+
+## Step 3b: Edited-image condition test
+
+The test model lists image conditions (blurry, slight blur, dark, overexposed, lesion cut off at the edge) that clinical atlas photos almost never show. They are tested with **controlled edits**: the same photo is uploaded with exactly one thing changed, and the result is compared with the original.
+
+1. **Pick 40 base images** (10 per core category, spread over skin types) that ModelDerm got right in the step 3 run. Skip copies, suspect labels, collages and close-ups marked `unclear`.
+2. **Make 5 edited copies of each** (200 uploads, about 70 min):
+
+   | Edit | Test-model condition | How |
+   |---|---|---|
+   | `slight_blur` | Slight blur at threshold | Gaussian blur, small radius (scaled to image size) |
+   | `blurry` | Blurry | Gaussian blur, large radius |
+   | `dark` | Dark | Brightness reduced to about 40% |
+   | `overexposed` | Overexposed | Brightness and exposure raised until highlights clip |
+   | `cut_off` | Lesion cut off at edge | Crop so the image centre (where atlas lesions sit) lands on the frame edge |
+
+3. **Neutral IDs** (`E00001.jpg` …) in `upload_edits/`, with `out/edits.csv` recording the base image and the edit. Run with the same runner:
+   `python modelderm_runner.py run out\edits.csv upload_edits predictions_edits.csv --evidence evidence_edits`
+4. **Measure** for each condition: whether ModelDerm still gets it right, how far the correct diagnosis drops in the ranking, the change in confidence, and how often it shows "SUBMIT AGAIN". Report this per category and per skin type.
+
+Limits: only 40 base images (10 per category), and the edits are synthetic. They show how *sensitive* the model is to each condition, not how often the condition occurs in real use. Blur strength may need one quick calibration so that "slight blur" sits near ModelDerm's quality gate.
+
 ## Step 4: Context labels (draft-and-check)
 
 Most fields are filled automatically. Only body part and quality exceptions need someone to look at the image.
@@ -130,6 +229,8 @@ For charts, body part can be grouped back into the original five: face, torso, a
 4. **Merge**: each field records `auto`, `ai_draft`, `human_confirmed` or `human_changed`. The share of drafts that were changed is reported in the methods section.
 
 Estimated review time: about 3 s per confirmed image and longer for changes, so 45–60 min for 480 images, split across four people.
+
+**Reporting:** body part uses **all 10 detailed values** (team decision). Resolution is now **three levels**: `near_min` = 250–300 px short side ("exactly minimum", 33 images), `adequate` = over 300 px, and "below minimum" from pilot 2 (7 images, never accepted). The `finalize` default `--near-max` is now 300.
 
 **Status (2026-11-29): done. AI-derived, not human-verified.** To save time, the team decided to skip the human check and **use the AI drafts as the final context labels**. Every row of `review/annotations.csv` records this in `annotation_method` ("AI-derived (Claude, blind to diagnosis); not human-verified"), and `source_body_part` is `ai_derived`. The write-up must say so (see step 10). The review page and merge script stay in `review/` in case a human check is added later.
 
@@ -173,11 +274,22 @@ Extend `f17k_testset.py score` to report, overall and by any column:
 
 Results are also reported **per label within each category**. The disease mix differs between skin types (for example, V–VI acne is almost all "acne", and V–VI tumors are mostly melanoma and BCC), so a category-level gap could partly be a disease-mix effect.
 
+**Outcome labels:** every image gets one outcome label from the table in *Service-side errors and possible throttling* (step 3). Accuracy is computed on `ok` and `ok_after_server_error` only. All rejections and errors are reported as rates by group, with a sensitivity line counting server rejections as misses.
+
+**Core vs supplementary:** every table and chart is produced for **core labels** first; these are the main results that mirror the test model. The same breakdowns for the 136 supplementary images are reported in a separate section. Breakdowns follow the test model's context categories: skin type, body part (10 values), resolution (3 levels; below minimum from pilot 2), and the edited-image conditions from step 3b.
+
 **Rules for duplicates and suspect labels:**
 - Images with `duplicate_of` set are **left out of accuracy and fairness numbers** (each photo counts once). They are used only for a consistency check: does ModelDerm give the same result for the same photo?
 - Images in a `patient_group` are not independent; note this when reading confidence intervals.
 - Report results **with and without** `label_suspect` ≠ `no`. Leave the six skin-type-conflict images out of skin-type comparisons.
 - Results broken down by body part or image quality rest on AI-derived labels, and are reported as such.
+
+**Status (2026-11-29): built and tested.** Script: `Claude outputs/study_analysis.py` (standard library only).
+- Final run: `python "Claude outputs/study_analysis.py" score`, which writes to `reports/`.
+- Test runs: add `--out reports_partial`. That folder is for checking the code only; don't quote numbers from it.
+- **Outputs:** `scored_images.csv` (one row per image with outcome label, generic/strict/category hit ranks and malignancy check), `metrics.csv` (every breakdown with n, k, value and 95% Wilson interval), `consistency.csv` (duplicate photo pairs) and `summary.md` (readable tables: core first, then the suspect-label-free view, rejections, missed malignancies, calibration, consistency, supplementary).
+- **Verified** on 159 results: 10 hand-checked images matched; copies counted once (123 → 122); skin-type-conflict images left out of skin-type tables; overall core top-1/top-3 (48.4% / 51.6%, n = 122) identical to the original `score` command.
+- **New finding: ModelDerm serves several model versions.** Four version tags (v.20250523, v.20250622, v.20250624, v.20250626) alternate from one upload to the next. The service apparently spreads requests across servers running different models, so the same photo can be judged by different models. Results are broken down by version, and the consistency check records which version answered each copy. This goes in the write-up (findings and limitations).
 
 ## Step 7: Pass/fail gates (Option C)
 
@@ -197,8 +309,9 @@ Extend `modelderm_runner.py validate` to apply rules to any column. Proposed def
 
 A new `report` command writes `reports/*.png`. Charts include error bars.
 
-- accuracy by skin-type group, by category, and by category × skin type
-- accuracy by body part, resolution band, dermatologist-confirmed vs unreviewed
+- accuracy by skin-type group, by test-model category, and by category × skin type (core labels; supplementary in a separate set)
+- accuracy and rejection rate for each edited-image condition vs the unedited original (step 3b)
+- accuracy by body part (10 values), resolution (below / exactly / above minimum), dermatologist-confirmed vs unreviewed
 - confusion matrix of malignant / benign / non-neoplastic
 - rejection rate by group
 - calibration plot (confidence vs accuracy)
@@ -213,9 +326,9 @@ A private dashboard with filters for category, skin type, body part, resolution 
 ## Step 10: Write-up
 
 - Update the README: new categories, study design, how to run steps 1–9, current status.
-- Methods: sampling design, category mapping, **AI-derived context labels (body part, quality, framing), drafted blind to diagnosis and not human-verified**, duplicate detection, label map.
-- Findings to highlight: ModelDerm's inability to name most parasitic infestations (tungiasis, myiasis, larva migrans, lice), and how often it calls them warts, cysts or normal skin.
-- Limitations: body-part and quality labels are AI-derived and unverified; exact duplicates and Fitzpatrick rating conflicts in the source data; small V–VI pools for acne and tumors, disease mix differing by skin type, label noise (`label_suspect`), possible overlap with ModelDerm's training data, and no clinical ground truth beyond dataset labels.
+- Methods: sampling design, how the live service was queried (pacing, retries, the throttling guard, re-saved retries), category mapping, **AI-derived context labels (body part, quality, framing), drafted blind to diagnosis and not human-verified**, duplicate detection, label map.
+- Findings to highlight: ModelDerm serves several model versions at once (assigned per upload); ModelDerm's inability to name most parasitic infestations (tungiasis, myiasis, larva migrans, lice), and how often it calls them warts, cysts or normal skin.
+- Limitations: ModelDerm **throttled** the study after about 150 uploads in an hour (refusals reported as `ERROR_INVALID_CONTENTS`), so the run was spread over several slower sessions; any images still refused at the end are listed; body-part and quality labels are AI-derived and unverified; exact duplicates and Fitzpatrick rating conflicts in the source data; small V–VI pools for acne and tumors, disease mix differing by skin type, label noise (`label_suspect`), possible overlap with ModelDerm's training data, and no clinical ground truth beyond dataset labels.
 
 ---
 
@@ -224,7 +337,10 @@ A private dashboard with filters for category, skin type, body part, resolution 
 | Path | Contents |
 |---|---|
 | `PLAN.md` | this plan |
-| `out/categories.csv` | label → category, owner |
+| `out/categories.csv` | label → category, owner, core flag, test-model category |
+| `predictions_study_attempts.csv` | every upload attempt with timestamps and outcome (from the next restart) |
+| `upload3_reencoded/`, `out/retry_reencoded.csv` | re-saved copies of server-rejected images for the retry check |
+| `out/edits.csv`, `upload_edits/`, `predictions_edits.csv`, `evidence_edits/` | edited-image condition test (step 3b) |
 | `out/study.csv` | study test set with ground truth |
 | `upload3/`, `evidence3/` | study uploads and evidence (git-ignored) |
 | `predictions_study.csv`, `predictions_study_scored.csv` | raw and scored results |

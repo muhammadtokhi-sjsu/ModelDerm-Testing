@@ -299,6 +299,7 @@ It exits with code 1 if any group (with at least `--min-n` images) falls below `
 | Some ranked items have no Wikipedia link | Parser found 0 items | Parser no longer depends on wiki links |
 | Result elements have no CSS classes | No stable item selectors | Predictions are parsed from the saved HTML |
 | Analysis is fast (~5 s) | — | The rest of each cycle is the polite `--delay` |
+| **Throttling under sustained use** | After ~150 uploads in about an hour (one every ~20 s), uploads were refused with *"An error occurred during processing … ERROR_INVALID_CONTENTS"*, including a manual upload of an image that had worked earlier | Every attempt logged with timestamps (`*_attempts.csv`); runner pauses after 5 new refusals in a row and stops if they continue; refused images labelled `possibly_throttled` and retried later in slower sessions |
 
 The upload selectors (`#fileinput`, `.cropit-image-zoom-input`, `#submit_button`) come from the Selenium IDE recording in `ModelDerm.side`. If the site changes, record again in Selenium IDE and update `SELECTORS` / `parse_result_html()` in `modelderm_runner.py`.
 
@@ -336,6 +337,12 @@ Run times at the default 15 s delay are about 20 s per image: about 30 minutes f
 ## Limitations and responsible use
 
 - **Research and education only.** ModelDerm states that it is not a diagnostic device. Results here measure agreement with dataset labels, not clinical accuracy.
+- **Throttling limited the testing rate.** On 2026-11-29 the main study run (516 images, one every ~20 s) was refused by ModelDerm after about 150 uploads in roughly an hour. The first refusals appeared around 51 minutes in; by about 75 minutes nearly every upload was refused, and 159 images had results. A manual upload of an image that had been analysed successfully earlier was also refused, which points to a usage limit rather than bad files. The refusals came back as a generic processing error (`ERROR_INVALID_CONTENTS`), not an explicit rate-limit message, so throttled requests can look like image-specific failures. Consequences:
+  - The run had to be split into several slower sessions (about one image per minute, at most ~80 per session), which stretches data collection over hours or days. ModelDerm's model could in principle change between sessions; the model version recorded on each result is checked for this.
+  - Refused images are kept out of the accuracy figures and reported separately (`possibly_throttled`); any that never succeed are listed.
+  - The exact limit (requests per hour, reset time, per-IP or per-session) is unknown and wasn't probed, out of respect for the service. Larger evaluations need the operator's agreement or a research endpoint.
+  - *(To be expanded: operator response, final session schedule, number of images still refused at the end.)*
+- **Several model versions behind one website.** ModelDerm returned four different model version tags (v.20250523, v.20250622, v.20250624, v.20250626) during one run, alternating from upload to upload. The service seems to route each request to one of several servers running different models, so results describe a mix of model versions rather than one fixed model. Results are broken down by version.
 - **Be gentle with the service.** ModelDerm is a free research service. Keep the delay, run one browser at a time, and contact the operator before large runs.
 - **Possible train/test overlap.** Fitzpatrick17k images are public atlas photos, and ModelDerm may have been trained on some of them, which would inflate accuracy.
 - **Image provenance.** Re-uploaded DermaAmin files are matched by filename. Spot-check `suffix_match` rows, and treat image size as a factor in the analysis.

@@ -564,7 +564,7 @@ def main():
     p.add_argument("candidates"); p.add_argument("images"); p.add_argument("out")
     p.add_argument("--per-cell", type=int, required=True)
     p.add_argument("--min-side", type=int, default=MIN_SIDE, help="skip images whose short side is smaller")
-    p.add_argument("--near-max", type=int, default=400, help="short side up to this is resolution=near_min")
+    p.add_argument("--near-max", type=int, default=300, help="short side up to this is resolution=near_min")
     p.add_argument("--export", help="copy the final images here renamed to <test_id>.jpg")
     p.add_argument("--force", action="store_true", help="allow exporting into a folder that has T*.jpg files")
     p.add_argument("--seed", type=int, default=17); p.set_defaults(fn=cmd_finalize)
