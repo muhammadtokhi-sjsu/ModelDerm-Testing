@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Images, uploads and evidence (out/images/, upload*/, evidence*/) are tracked
+# on purpose so the whole team can get them from GitHub. Fitzpatrick17k is
+# CC BY-NC-SA 3.0: keep the repo non-commercial (and preferably private).
