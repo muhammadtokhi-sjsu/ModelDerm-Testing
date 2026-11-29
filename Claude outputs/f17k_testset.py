@@ -291,27 +291,85 @@ def cmd_download(a):
 
 
 # ---------------------------------------------------------------- sample
+def load_categories(path):
+    """label -> category, from out/categories.csv (step 1 of PLAN.md)."""
+    return {r["label"]: r["category"] for r in csv.DictReader(open(path, newline="", encoding="utf-8"))}
+
+
+def is_usable(r):
+    """True if the image can be fetched: Atlas, or a DermaAmin image with an exact new-site match."""
+    if r.get("source") == "dermaamin":
+        return r.get("resolve_status") == "exact"
+    return r.get("source") == "atlasdermatologico"
+
+
+def order_cell(grp, rng, balance=None):
+    """Rank a stratum's images: dermatologist-confirmed first, then random.
+    With balance='label', labels take turns (round-robin) so one common disease can't fill the cell."""
+    key = lambda r: (r["qc_tier"] not in ("diagnostic", "characteristic"), rng.random())
+    if not balance:
+        return sorted(grp, key=key)
+    by = collections.defaultdict(list)
+    for r in grp:
+        by[r[balance]].append(r)
+    queues = [sorted(v, key=key) for _, v in sorted(by.items())]
+    rng.shuffle(queues)
+    out = []
+    while queues:
+        for q in list(queues):
+            out.append(q.pop(0))
+            if not q:
+                queues.remove(q)
+    return out
+
+
 def cmd_sample(a):
     with open(a.manifest, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     if a.images:
         rows = [r for r in rows if os.path.exists(os.path.join(a.images, r["image_file"]))]
     rows = [r for r in rows if r["qc_tier"] != "wrongly_labelled"]
+    if a.usable_only:
+        rows = [r for r in rows if is_usable(r)]
     if a.require_fitz_agreement:
         rows = [r for r in rows if r["fitzpatrick_agreement"] in ("exact", "within1")]
+    if a.exclude_unknown_fitz:
+        rows = [r for r in rows if r["fitzpatrick_group"] != "unknown"]
     if a.labels:
         keep = set(l.strip().lower() for l in open(a.labels, encoding="utf-8") if l.strip())
         rows = [r for r in rows if r["label"].lower() in keep]
+    if a.categories:
+        cmap = load_categories(a.categories)
+        for r in rows:
+            r["category"] = cmap.get(r["label"], "None of the above")
+        if not a.keep_none:
+            rows = [r for r in rows if r["category"] != "None of the above"]
     rng = random.Random(a.seed)
     cells = collections.defaultdict(list)
     for r in rows:
         cells[tuple(r[c] for c in a.strata)].append(r)
-    picked = []
+    picked, short = [], []
     for key in sorted(cells):
-        grp = cells[key]
-        # always prefer dermatologist-confirmed images inside a cell
-        grp.sort(key=lambda r: (r["qc_tier"] not in ("diagnostic", "characteristic"), rng.random()))
-        picked.extend(grp[: a.per_cell])
+        ordered = order_cell(cells[key], rng, a.balance)[: a.per_cell + a.reserve]
+        if len(ordered) < a.per_cell + a.reserve:
+            short.append((key, len(ordered)))
+        if a.reserve:
+            for i, r in enumerate(ordered, 1):
+                r["cell"], r["cell_rank"] = " | ".join(key), i
+        picked.extend(ordered)
+    if not picked:
+        sys.exit("no images left after filtering")
+    if a.reserve:
+        # candidate list only: `finalize` picks the final images after download and assigns test IDs
+        cols = ["cell", "cell_rank"] + [c for c in picked[0] if c not in ("cell", "cell_rank")]
+        with open(a.out, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(picked)
+        print(f"{len(picked)} candidates ({a.per_cell} + up to {a.reserve} reserve per cell) "
+              f"in {len(cells)} strata -> {a.out}")
+        for key, n in short:
+            print(f"  only {n} candidates available for {' | '.join(key)}")
+        print("next: download these, then run `finalize`")
+        return
     rng.shuffle(picked)  # randomized submission order avoids drift confounding
     for i, r in enumerate(picked, 1):
         r["test_id"] = f"T{i:05d}"   # neutral ID: never upload files named after the diagnosis
@@ -323,6 +381,97 @@ def cmd_sample(a):
         for r in picked:
             shutil.copy2(os.path.join(a.images, r["image_file"]), os.path.join(a.export, r["test_id"] + ".jpg"))
     print(f"{len(picked)} images in {len(cells)} strata -> {a.out}")
+
+
+# ---------------------------------------------------------------- finalize
+MIN_SIDE = 250   # ModelDerm refuses images whose short side is below its 250 px crop box
+
+
+def image_size(path):
+    """(width, height) from a JPEG/PNG header, stdlib only; None if unknown."""
+    import struct
+    with open(path, "rb") as f:
+        d = f.read()
+    if d[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", d[16:24])
+    i = 2
+    while i + 9 < len(d):
+        if d[i] != 0xFF:
+            i += 1; continue
+        m = d[i + 1]
+        if m in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            h, w = struct.unpack(">HH", d[i + 5:i + 9]); return (w, h)
+        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+            i += 2; continue
+        i += 2 + struct.unpack(">H", d[i + 2:i + 4])[0]
+    return None
+
+
+def cmd_finalize(a):
+    """Pick the final test set from a candidate list after download: per cell, the first --per-cell
+    candidates (by cell_rank) that downloaded and meet --min-side. Assigns shuffled neutral test IDs."""
+    rows = list(csv.DictReader(open(a.candidates, newline="", encoding="utf-8")))
+    if not rows or "cell_rank" not in rows[0]:
+        sys.exit("not a candidate list: run `sample` with --reserve first")
+    if a.export and os.path.isdir(a.export) and glob_t(a.export) and not a.force:
+        sys.exit(f"{a.export} already has T*.jpg files; use an empty folder or --force to overwrite")
+    cells = collections.defaultdict(list)
+    for r in rows:
+        cells[r["cell"]].append(r)
+    picked, dropped, summary = [], [], []
+    for key in sorted(cells):
+        n, reasons = 0, collections.Counter()
+        for r in sorted(cells[key], key=lambda r: int(r["cell_rank"])):
+            if n >= a.per_cell:
+                break
+            path = os.path.join(a.images, r["image_file"])
+            reason = ""
+            if not (os.path.exists(path) and os.path.getsize(path) > 0):
+                reason = "not_downloaded"
+            else:
+                size = image_size(path)
+                if not size:
+                    reason = "unreadable"
+                else:
+                    r["img_w"], r["img_h"] = size
+                    if min(size) < a.min_side:
+                        reason = "too_small"
+            if reason:
+                reasons[reason] += 1
+                dropped.append({"md5hash": r["md5hash"], "label": r["label"], "cell": key,
+                                "cell_rank": r["cell_rank"], "reason": reason,
+                                "img_w": r.get("img_w", ""), "img_h": r.get("img_h", "")})
+                continue
+            r["resolution"] = "near_min" if min(int(r["img_w"]), int(r["img_h"])) <= a.near_max else "adequate"
+            picked.append(r); n += 1
+        summary.append((key, n, reasons))
+    if not picked:
+        sys.exit("no candidate images found on disk: run `download` first")
+    rng = random.Random(a.seed)
+    rng.shuffle(picked)  # randomized submission order avoids drift confounding
+    for i, r in enumerate(picked, 1):
+        r["test_id"] = f"T{i:05d}"
+    cols = ["test_id"] + [c for c in picked[0] if c != "test_id"]
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(picked)
+    drop_path = os.path.splitext(a.out)[0] + "_dropped.csv"
+    with open(drop_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, ["md5hash", "label", "cell", "cell_rank", "reason", "img_w", "img_h"])
+        w.writeheader(); w.writerows(dropped)
+    if a.export:
+        os.makedirs(a.export, exist_ok=True)
+        for r in picked:
+            shutil.copy2(os.path.join(a.images, r["image_file"]), os.path.join(a.export, r["test_id"] + ".jpg"))
+    print(f"{'cell':<42}{'picked':>7}  skipped")
+    for key, n, reasons in summary:
+        flag = "  <- short" if n < a.per_cell else ""
+        print(f"{key:<42}{n:>7}  {dict(reasons) or ''}{flag}")
+    print(f"\n{len(picked)} images -> {a.out}" + (f", copied to {a.export}" if a.export else ""))
+    print(f"skipped candidates -> {drop_path}")
+
+
+def glob_t(folder):
+    return [f for f in os.listdir(folder) if re.fullmatch(r"T\d{5}\.jpg", f)]
 
 
 # ---------------------------------------------------------------- score
@@ -402,7 +551,23 @@ def main():
     p.add_argument("--export", help="copy sampled images here renamed to <test_id>.jpg")
     p.add_argument("--labels", help="text file: one Fitzpatrick label per line to restrict to")
     p.add_argument("--require-fitz-agreement", action="store_true")
+    p.add_argument("--usable-only", action="store_true",
+                   help="skip images that can't be fetched (DermaAmin without an exact new-site match)")
+    p.add_argument("--exclude-unknown-fitz", action="store_true", help="skip images with no skin-type rating")
+    p.add_argument("--categories", help="out/categories.csv: adds a `category` column (usable in --strata)")
+    p.add_argument("--keep-none", action="store_true", help="keep 'None of the above' labels (default: drop)")
+    p.add_argument("--balance", help="column whose values take turns within a cell, e.g. label")
+    p.add_argument("--reserve", type=int, default=0,
+                   help="extra candidates per cell; writes a candidate list for `finalize` instead of a test set")
     p.add_argument("--seed", type=int, default=17); p.set_defaults(fn=cmd_sample)
+    p = sp.add_parser("finalize", help="after download: pick the final test set from a candidate list")
+    p.add_argument("candidates"); p.add_argument("images"); p.add_argument("out")
+    p.add_argument("--per-cell", type=int, required=True)
+    p.add_argument("--min-side", type=int, default=MIN_SIDE, help="skip images whose short side is smaller")
+    p.add_argument("--near-max", type=int, default=400, help="short side up to this is resolution=near_min")
+    p.add_argument("--export", help="copy the final images here renamed to <test_id>.jpg")
+    p.add_argument("--force", action="store_true", help="allow exporting into a folder that has T*.jpg files")
+    p.add_argument("--seed", type=int, default=17); p.set_defaults(fn=cmd_finalize)
     p = sp.add_parser("score"); p.add_argument("test_set"); p.add_argument("predictions"); p.add_argument("label_map")
     p.add_argument("--topk", type=int, default=3)
     p.add_argument("--by", nargs="*", default=["fitzpatrick_group", "three_partition_label", "body_site"])

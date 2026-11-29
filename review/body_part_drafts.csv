@@ -1,0 +1,517 @@
+test_id,body_part,confidence,sharpness,lighting,framing,note
+T00001,face,high,,,,eyelid
+T00002,arms_legs,high,,,,forearm
+T00003,torso,high,,,,infant back and buttocks
+T00004,hands_feet,high,,,,heel/sole
+T00005,unclear,low,,,,hairy skin close-up
+T00006,skin_folds,high,,,,axilla
+T00007,skin_folds,high,,,,axilla
+T00008,unclear,low,,,,close-up
+T00009,face,high,,,,infant face
+T00010,hands_feet,high,,,,foot and toes
+T00011,face,high,,,,cheek
+T00012,face,high,,,,nose
+T00013,face,high,,,,glabella
+T00014,unclear,low,,,collage,3x3 collage of nine lesions
+T00015,hands_feet,high,,,,palms
+T00016,hands_feet,high,,,,back of hand
+T00017,face,high,,,,chin
+T00018,torso,high,,,,upper back
+T00019,arms_legs,low,,,,knee or limb flexure
+T00020,hands_feet,high,,,,palm and fingers
+T00021,face,high,,,,nose
+T00022,unclear,low,,,,close-up
+T00023,hands_feet,high,,,,finger
+T00024,hands_feet,low,,,,ridged skin; likely sole or toe
+T00025,unclear,low,,,,close-up
+T00026,unclear,low,,,,hairy skin close-up
+T00027,skin_folds,low,,,,gluteal cleft
+T00028,torso,high,,,,infant back
+T00029,unclear,low,,,,close-up
+T00030,face,high,,,,cheek
+T00031,face,high,,,,nose and cheek
+T00032,arms_legs,high,,,,elbow
+T00033,unclear,low,,,,hairy skin close-up
+T00034,unclear,low,,,,close-up
+T00035,scalp,high,,,,
+T00036,face,high,,,,jaw below ear
+T00037,oral_mucosa,high,,,,lower lip
+T00038,face,high,,,,cheek
+T00039,unclear,low,,,,close-up
+T00040,skin_folds,low,,,,gluteal cleft
+T00041,face,high,,,,cheeks
+T00042,unclear,low,,,,close-up
+T00043,oral_mucosa,high,,,,lips
+T00044,face,high,,,,nose
+T00045,face,high,,,,cheek
+T00046,torso,high,,,,back
+T00047,torso,low,,,,abdomen
+T00048,torso,high,,,,back
+T00049,arms_legs,high,,,,elbow or knee
+T00050,scalp,high,,,,frontal hairline
+T00051,torso,low,,,,lateral trunk near axilla
+T00052,arms_legs,high,,,,forearm and elbow
+T00053,face,high,,,,
+T00054,arms_legs,low,,,,limb close-up
+T00055,hands_feet,high,,,,tip of digit
+T00056,face,high,,,,cheek
+T00057,hands_feet,low,,,,ridged skin close-up; likely foot
+T00058,skin_folds,high,,,,axilla
+T00059,unclear,low,,,,hairy skin close-up
+T00060,torso,high,,,,back and shoulder
+T00061,unclear,low,,,,close-up; green colour cast
+T00062,skin_folds,low,,,,skin fold
+T00063,arms_legs,low,,,,limb
+T00064,unclear,low,,,,close-up
+T00065,hands_feet,high,,,,heel
+T00066,hands_feet,high,,,,finger and nail
+T00067,face,high,,,,nostrils
+T00068,unclear,low,,,,close-up
+T00069,genital_groin,high,,,,
+T00070,hands_feet,high,,,,palm
+T00071,generalized,high,,,,face neck and chest
+T00072,unclear,low,,,,close-up
+T00073,genital_groin,high,,,,
+T00074,unclear,low,,,,close-up
+T00075,face,high,,,,
+T00076,torso,low,,,,back and upper arm
+T00077,face,high,,,,nose
+T00078,unclear,low,,,,close-up of many lesions
+T00079,generalized,high,,,,trunk and arms
+T00080,arms_legs,high,,,,leg
+T00081,face,high,,,,eyelid margin
+T00082,skin_folds,low,,,,hairy skin fold
+T00083,face,high,,,,eye
+T00084,generalized,high,,,,whole trunk
+T00085,face,high,,,distant,three people in frame; lesions not discernible
+T00086,unclear,low,,,,close-up with examiner fingers
+T00087,face,high,,,,ear
+T00088,torso,low,,,,trunk or neck fold
+T00089,face,high,,,,cheek
+T00090,hands_feet,low,,,,toes held by fingers; looks like same photo as T00400
+T00091,scalp,low,,,,hairy scaly skin; scalp or beard
+T00092,skin_folds,low,,,,gluteal cleft
+T00093,face,high,,,,
+T00094,arms_legs,high,,,,leg
+T00095,torso,low,,,,flank or waist
+T00096,hands_feet,high,,,,finger and nail
+T00097,torso,low,,overexposed,,strong glare; flank or back
+T00098,face,high,,,,cheek
+T00099,unclear,low,,,,shiny close-up
+T00100,hands_feet,high,,,,toes
+T00101,hands_feet,low,,,,ridged skin; finger or toe
+T00102,face,high,,,,purple colour cast
+T00103,hands_feet,high,,,,toes and nails
+T00104,arms_legs,low,,,,ruler in frame
+T00105,face,high,,,,ear and neck
+T00106,face,high,,,,lower eyelid
+T00107,face,high,,,,perioral
+T00108,hands_feet,high,,,,sole
+T00109,arms_legs,high,,,,leg
+T00110,unclear,low,,,,close-up
+T00111,face,high,,,,
+T00112,hands_feet,low,,,,ridged acral skin
+T00113,hands_feet,high,,,,fingernails
+T00114,arms_legs,low,,,,wrist or ankle
+T00115,unclear,low,,,,close-up; yellow colour cast
+T00116,arms_legs,high,,,,leg
+T00117,face,high,,,,
+T00118,oral_mucosa,high,,,,tongue
+T00119,face,high,,,,nose
+T00120,arms_legs,high,,,,arms and legs
+T00121,arms_legs,high,,,,arm
+T00122,unclear,low,,,,close-up
+T00123,hands_feet,high,,,,finger
+T00124,skin_folds,high,,,,axilla
+T00125,unclear,low,,,,close-up
+T00126,arms_legs,high,,,,leg
+T00127,hands_feet,high,,,,foot
+T00128,unclear,low,,,,limb close-up; colour cast
+T00129,generalized,high,,,,chest and arms
+T00130,hands_feet,high,,,,feet
+T00131,hands_feet,low,,,,ridged skin; likely sole
+T00132,hands_feet,high,,,,foot
+T00133,torso,low,,,,buttock
+T00134,torso,low,,,,buttocks and thighs
+T00135,face,high,,,,eye
+T00136,hands_feet,low,,,,toes held by fingers
+T00137,hands_feet,high,,,,toes and nails
+T00138,genital_groin,high,,,,
+T00139,torso,high,,,,upper back
+T00140,unclear,low,,,,close-up
+T00141,unclear,low,,,,close-up
+T00142,arms_legs,high,,,,leg
+T00143,unclear,low,,,,close-up
+T00144,torso,high,,,,chest
+T00145,genital_groin,low,,,,perianal or genital
+T00146,unclear,low,,,,close-up
+T00147,oral_mucosa,high,,,,palate
+T00148,skin_folds,low,,,,neck or skin fold
+T00149,face,high,,,,face ear and scalp
+T00150,torso,high,,,,back
+T00151,face,high,,,,forehead
+T00152,face,high,,,,
+T00153,hands_feet,high,,,,soles
+T00154,hands_feet,high,,,,foot
+T00155,unclear,low,,,,close-up; looks like same photo as T00086
+T00156,hands_feet,low,,,,toe
+T00157,face,high,,,,cheek
+T00158,face,high,,,,
+T00159,hands_feet,high,,,,hand
+T00160,face,low,,,,forehead
+T00161,unclear,low,,,,close-up
+T00162,face,low,,,,beard area or neck
+T00163,face,high,,,,forehead
+T00164,unclear,low,,,,close-up
+T00165,hands_feet,low,,,,back of hand or wrist
+T00166,torso,high,,,distant,back; lesion barely visible
+T00167,hands_feet,high,,,,toes
+T00168,hands_feet,high,,,,finger
+T00169,hands_feet,high,,,,toe
+T00170,oral_mucosa,high,,,,lip
+T00171,torso,high,,,,chest or shoulder
+T00172,torso,high,,,,abdomen
+T00173,arms_legs,high,,,,leg
+T00174,unclear,low,,,,close-up
+T00175,unclear,low,,,,close-up
+T00176,face,high,,,,
+T00177,hands_feet,high,,,,heel
+T00178,arms_legs,high,,,,leg
+T00179,unclear,low,,,,close-up of linear tracks
+T00180,face,high,,,,perioral
+T00181,generalized,high,,,,chest abdomen and arms
+T00182,arms_legs,high,,,,lower leg
+T00183,face,high,,,,
+T00184,face,high,,,,
+T00185,unclear,low,,,,close-up
+T00186,face,high,,,,
+T00187,arms_legs,high,,,,arm
+T00188,unclear,low,,,,hairy skin close-up
+T00189,torso,low,,,,chest; blue colour cast
+T00190,face,high,,,,
+T00191,arms_legs,high,,,,arm
+T00192,torso,high,,,,back
+T00193,unclear,low,,,,close-up
+T00194,face,high,,,,cheek and jaw
+T00195,face,high,,,,nose and cheek
+T00196,unclear,low,,,,close-up
+T00197,generalized,low,,,,infant back shoulder and face
+T00198,unclear,low,,,,close-up of tumour
+T00199,arms_legs,high,,,,arms
+T00200,unclear,low,,,collage,textbook figure: three panels with caption text
+T00201,arms_legs,high,,,,ankle
+T00202,torso,low,,,,back of neck and upper back
+T00203,face,high,,,,nose
+T00204,hands_feet,high,,,,toenail
+T00205,face,high,,,,
+T00206,unclear,low,,,,close-up
+T00207,hands_feet,high,,,,fingernails
+T00208,face,high,,,,nose
+T00209,unclear,low,,,,close-up
+T00210,face,high,,,,ear and neck
+T00211,scalp,high,,,,behind ear at hairline
+T00212,face,high,,,,above lip
+T00213,hands_feet,high,,,,feet
+T00214,arms_legs,high,,,,limb
+T00215,face,high,,,,cheek; looks like same photo as T00157
+T00216,unclear,low,,,,close-up
+T00217,hands_feet,high,,,,foot
+T00218,hands_feet,high,,,,hand
+T00219,unclear,low,,,,close-up
+T00220,face,high,,,,eye
+T00221,face,high,,,,
+T00222,hands_feet,high,,,,hand
+T00223,arms_legs,high,,,,lower leg or forearm
+T00224,torso,high,,,,back
+T00225,unclear,low,,,,close-up
+T00226,torso,low,,,,neck or shoulder
+T00227,unclear,low,,,,close-up near hairline
+T00228,torso,high,,,,shoulder
+T00229,torso,high,,,,buttocks and lower back
+T00230,torso,high,,,,chest and abdomen
+T00231,arms_legs,low,,,,thigh or upper arm
+T00232,torso,low,,,,buttock and thigh
+T00233,genital_groin,low,,,,hair-bearing groin or axilla
+T00234,unclear,low,,,,close-up
+T00235,torso,low,,,,back of neck
+T00236,generalized,high,,,collage,two views (front and back) in one image
+T00237,face,high,,,,
+T00238,arms_legs,high,,,,legs
+T00239,face,high,,,,
+T00240,torso,high,,,,back
+T00241,torso,high,,,,upper back and neck
+T00242,hands_feet,high,,,,finger
+T00243,face,low,,,,chin
+T00244,face,low,,,,beard area or neck
+T00245,face,high,,,,ear
+T00246,arms_legs,high,,,,leg
+T00247,face,high,,,,nose
+T00248,face,high,,,,perioral
+T00249,face,high,,,,eyelid margin
+T00250,face,high,,,,forehead at hairline
+T00251,unclear,low,,,,close-up
+T00252,torso,high,,,,abdomen
+T00253,genital_groin,low,,,,penis held by fingers; looks like same photo as T00441
+T00254,arms_legs,low,,,,knee or elbow
+T00255,torso,high,,,,infant trunk
+T00256,hands_feet,high,,,,fingers and nails
+T00257,skin_folds,high,,,,axilla
+T00258,torso,low,,,,infant trunk
+T00259,face,high,,,,beard area
+T00260,arms_legs,high,,,,arm
+T00261,hands_feet,high,,,,fingers
+T00262,arms_legs,high,,,,forearm or wrist
+T00263,hands_feet,high,,,,fingernails
+T00264,unclear,low,,,,close-up
+T00265,hands_feet,low,,,,ridged skin; likely sole
+T00266,hands_feet,high,,,,foot and toes
+T00267,face,high,,,,
+T00268,arms_legs,high,,,,forearm; tattoo in frame
+T00269,face,high,,,,cheek
+T00270,face,high,,,,
+T00271,face,high,,,,cheek
+T00272,unclear,low,,,,close-up
+T00273,arms_legs,low,,,,limb
+T00274,unclear,low,,,,close-up
+T00275,face,high,,,distant,child's face; lesion not discernible
+T00276,unclear,low,,,,close-up
+T00277,unclear,low,,,,close-up
+T00278,scalp,high,,,,
+T00279,skin_folds,low,,,,skin fold; looks like same photo as T00062
+T00280,unclear,low,,,,hairy skin close-up
+T00281,face,high,,,,beard area and neck
+T00282,genital_groin,low,,,,hair-bearing skin; looks like same photo as T00233
+T00283,hands_feet,high,,,,fingers
+T00284,hands_feet,high,,,,hand
+T00285,unclear,low,,,,close-up
+T00286,arms_legs,high,,,,limb
+T00287,hands_feet,high,,,,digit
+T00288,arms_legs,high,,,,leg
+T00289,hands_feet,high,,,,hand
+T00290,hands_feet,high,,,,fingernails
+T00291,hands_feet,high,,,,toes
+T00292,face,high,,,,cheek
+T00293,face,high,,,,forehead
+T00294,skin_folds,low,,,,skin fold close-up
+T00295,face,high,,,,
+T00296,genital_groin,high,,,,
+T00297,oral_mucosa,high,,,,lips
+T00298,hands_feet,high,,,,foot
+T00299,arms_legs,high,,,,legs
+T00300,face,low,,,,beard area or neck; resembles T00244
+T00301,face,high,,,,ear
+T00302,face,low,,,,dense beard area; resembles T00244 and T00300
+T00303,arms_legs,high,,,,thigh
+T00304,arms_legs,high,,,,wrist and forearm
+T00305,torso,high,,,,back
+T00306,hands_feet,high,,,,finger
+T00307,hands_feet,low,,,,ridged palm or sole skin
+T00308,hands_feet,high,,,,foot; old print scan
+T00309,unclear,low,,,,ulcer close-up
+T00310,skin_folds,high,,,,axilla; resembles T00007
+T00311,unclear,low,,,collage,two panels side by side
+T00312,hands_feet,high,,,,toe
+T00313,unclear,low,,,,close-up
+T00314,hands_feet,high,,,,heel; resembles T00004
+T00315,unclear,low,,,not_clinical,LABEL_SUSPECT histology micrograph not a skin photo; suggest excluding
+T00316,arms_legs,high,,,,legs
+T00317,torso,high,,,,child's back
+T00318,face,high,,,,jaw
+T00319,unclear,low,,,,close-up
+T00320,unclear,low,,,,close-up
+T00321,scalp,high,,,,infant scalp
+T00322,unclear,low,,,,close-up
+T00323,torso,low,,,,buttocks
+T00324,skin_folds,low,,,,gluteal cleft; resembles T00027/T00040/T00092
+T00325,skin_folds,low,,,,gluteal cleft; same series as T00324
+T00326,unclear,low,,,,hairy skin close-up; resembles T00059
+T00327,unclear,low,,,,close-up
+T00328,hands_feet,high,,,,foot and toes
+T00329,hands_feet,high,,,,foot
+T00330,arms_legs,high,,,,upper arm and shoulder
+T00331,hands_feet,low,,,,ridged skin; likely sole
+T00332,unclear,low,,,,close-up
+T00333,face,high,,,,
+T00334,hands_feet,high,,,,feet
+T00335,unclear,low,,,,hairy skin close-up
+T00336,hands_feet,low,,,,palm or sole
+T00337,hands_feet,low,,,,toe and nail
+T00338,face,low,,,collage,four panels of different faces
+T00339,hands_feet,low,,,,ridged palm or sole skin
+T00340,skin_folds,high,,,,axilla
+T00341,hands_feet,high,,,,foot
+T00342,unclear,low,,,,hairy skin close-up
+T00343,unclear,low,,,,close-up
+T00344,face,high,,,,forehead at hairline; looks like same photo as T00366
+T00345,face,high,,,,
+T00346,arms_legs,high,,,,forearm
+T00347,face,high,,,,
+T00348,face,high,,,,infant face
+T00349,arms_legs,high,,,,infant thighs and legs
+T00350,hands_feet,high,,,,sole and heel
+T00351,hands_feet,low,,,,tip of digit; looks like same photo as T00055
+T00352,arms_legs,low,,,,limb
+T00353,arms_legs,high,,,distant,hairy forearm; no obvious lesion
+T00354,face,low,,,,neck and jaw
+T00355,genital_groin,high,,,,
+T00356,arms_legs,high,,,,arm
+T00357,face,high,,,,perioral; resembles T00248
+T00358,face,high,,,,
+T00359,face,high,,,,
+T00360,arms_legs,high,,,,leg
+T00361,scalp,high,,,,infant scalp; tape measure in frame
+T00362,scalp,high,,,,nape at hairline
+T00363,arms_legs,high,,,,leg
+T00364,hands_feet,high,,,,hands
+T00365,arms_legs,low,,,,limb close-up; colour cast
+T00366,face,high,,,,forehead at hairline; looks like same photo as T00344
+T00367,unclear,low,,,,close-up
+T00368,hands_feet,high,,,,hand
+T00369,arms_legs,high,,,,lower leg
+T00370,hands_feet,high,,,,toes
+T00371,face,high,,,,
+T00372,face,high,,,,lips and cheek
+T00373,hands_feet,low,,,,ridged skin; sole or toe
+T00374,hands_feet,high,,,,feet
+T00375,face,high,,,,eye and lower eyelid
+T00376,arms_legs,low,,,,thigh
+T00377,scalp,high,,,,infant scalp; looks like same photo as T00361
+T00378,torso,high,,,,shoulder and upper back
+T00379,generalized,high,,,,trunk and arms
+T00380,torso,high,,,,flank
+T00381,unclear,low,,,,close-up
+T00382,unclear,low,,,,hairy skin close-up
+T00383,scalp,high,,,,back of head and nape
+T00384,arms_legs,low,,,,limb
+T00385,arms_legs,high,,,,elbow or knee
+T00386,face,high,,,,
+T00387,hands_feet,high,,,,toe and nail
+T00388,unclear,low,,,,close-up
+T00389,scalp,high,,,,nape at hairline
+T00390,torso,high,,,,chest
+T00391,hands_feet,high,,,,foot
+T00392,arms_legs,low,,,,arm
+T00393,scalp,high,,,,
+T00394,unclear,low,,,,close-up
+T00395,hands_feet,high,,,,hand
+T00396,genital_groin,high,,,,
+T00397,hands_feet,low,,,,ridged palm or sole skin
+T00398,unclear,low,,,,close-up
+T00399,face,high,,,,ear; resembles T00087
+T00400,hands_feet,high,,,,toes held by fingers; looks like same photo as T00090
+T00401,face,high,,,,nose
+T00402,hands_feet,high,,,,infant hand and forearm
+T00403,hands_feet,low,,,,ridged skin; looks like same photo as T00024
+T00404,unclear,low,,,,digit or penis held by fingers; resembles T00253
+T00405,unclear,low,,,,close-up
+T00406,hands_feet,high,,,,hand
+T00407,face,high,,,,
+T00408,face,high,,,,eyelid margin; resembles T00081
+T00409,face,low,,,,cheek; resembles T00264
+T00410,face,high,,,,eyelid margin
+T00411,arms_legs,high,,,,leg ulcer; resembles T00309
+T00412,hands_feet,high,,,,palm
+T00413,torso,high,,,,abdomen
+T00414,face,high,,,,
+T00415,face,high,,,,
+T00416,arms_legs,low,,,,arm
+T00417,unclear,low,,,,close-up; resembles T00367
+T00418,unclear,low,,,,close-up
+T00419,unclear,low,,,,close-up; resembles T00042
+T00420,torso,high,,,,back
+T00421,unclear,low,,,,close-up; resembles T00029
+T00422,arms_legs,high,,,,forearm
+T00423,unclear,low,,,,close-up
+T00424,face,high,,,,
+T00425,hands_feet,low,,,,palm
+T00426,face,high,,,,temple
+T00427,unclear,low,,,,hairy skin close-up
+T00428,hands_feet,high,,,,hand
+T00429,face,high,,,,
+T00430,face,high,,,,
+T00431,face,high,,,,
+T00432,torso,high,,,,back
+T00433,face,high,,,,
+T00434,face,low,,,,beard area
+T00435,face,high,,,,looks like same photo as T00195
+T00436,unclear,low,,,collage,two panels side by side
+T00437,unclear,low,,,,close-up
+T00438,hands_feet,high,,,,heel; looks like same photo as T00004
+T00439,face,high,,,,
+T00440,face,high,,,,nose
+T00441,genital_groin,low,,,,penis held by fingers; looks like same photo as T00253
+T00442,arms_legs,low,,,,ankle or leg
+T00443,arms_legs,high,,,,arm
+T00444,face,high,,,,
+T00445,hands_feet,high,,,,fingernails
+T00446,arms_legs,high,,,,leg
+T00447,hands_feet,high,,,,hands
+T00448,face,high,,,,
+T00449,hands_feet,high,,,,hand
+T00450,unclear,low,,,,close-up
+T00451,arms_legs,high,,,,arm
+T00452,arms_legs,low,,,,upper arm or shoulder
+T00453,face,high,,,,eyelid
+T00454,arms_legs,high,,,,legs
+T00455,torso,low,,,,back or shoulder
+T00456,hands_feet,high,,,,fingers
+T00457,unclear,low,,,,sun-damaged skin close-up
+T00458,arms_legs,high,,,,elbow or knee
+T00459,face,low,,,,beard area
+T00460,unclear,low,,,,close-up
+T00461,face,high,,,,
+T00462,face,high,,,,eye
+T00463,scalp,low,,,,hairs with nits
+T00464,face,high,,,,
+T00465,unclear,low,,,,close-up
+T00466,arms_legs,high,,,,elbow
+T00467,unclear,low,,,,close-up; looks like same photo as T00322
+T00468,face,high,,,,
+T00469,hands_feet,high,,,,back of hand
+T00470,hands_feet,low,,,,likely sole of foot
+T00471,torso,high,,,,back
+T00472,face,high,,,,ear
+T00473,oral_mucosa,high,,,,lower lip
+T00474,hands_feet,high,,,,fingers
+T00475,torso,high,,,,back
+T00476,unclear,low,,,,close-up
+T00477,generalized,high,,,,infant head trunk and arm
+T00478,face,high,,,,
+T00479,face,high,,,,
+T00480,unclear,low,,,,close-up
+T00481,unclear,low,,,,close-up
+T00482,torso,low,,,collage,two panels; chest with nipple
+T00483,face,high,,,,nose; part of image pixelated
+T00484,face,high,,,,
+T00485,unclear,low,,,,close-up
+T00486,torso,low,,,,chest or back; watermark logo
+T00487,torso,low,,,,back of neck
+T00488,hands_feet,high,,,,hand; looks like same photo as T00368
+T00489,unclear,low,,,,close-up; resembles T00465
+T00490,torso,high,,,,chest
+T00491,unclear,low,,,,close-up
+T00492,arms_legs,high,,,,knee or elbow
+T00493,hands_feet,high,,,,toes and sole
+T00494,scalp,high,,,,
+T00495,face,low,,,,beard area; resembles T00302
+T00496,face,high,,,,
+T00497,arms_legs,low,,,,limb close-up
+T00498,arms_legs,low,,,,limb
+T00499,hands_feet,high,,,,palm
+T00500,torso,high,,,,back
+T00501,unclear,low,,,,close-up
+T00502,face,high,,,,
+T00503,skin_folds,low,,,,skin fold; looks like same photo as T00062 and T00279
+T00504,unclear,low,,,,close-up; resembles T00161
+T00505,skin_folds,high,,,,axilla
+T00506,unclear,low,,,,hairy skin close-up
+T00507,torso,low,,,,trunk
+T00508,generalized,high,,,,chest and arms
+T00509,arms_legs,high,,,,elbow; resembles T00385
+T00510,torso,low,,,,back
+T00511,unclear,low,,,,close-up
+T00512,face,high,,,,
+T00513,face,high,,,,
+T00514,hands_feet,high,,,,hand
+T00515,scalp,high,,,,frontal hairline
+T00516,unclear,low,,,,close-up

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ModelDerm study: context label review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1b2230; --muted:#667085; --line:#e3e1dc;
+          --accent:#1f4e8c; --ok:#1d7a46; --warn:#b4540c; --bad:#a3222b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:5; background:var(--ink); color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  header h1 { font-size:16px; margin:0 8px 0 0; font-weight:600; }
+  header label { font-size:12px; opacity:.85; display:flex; gap:6px; align-items:center; }
+  header select, header input { font:inherit; padding:4px 6px; border-radius:6px; border:1px solid #445; background:#fff; color:var(--ink); }
+  header button, .btn { font:inherit; padding:5px 10px; border-radius:6px; border:1px solid transparent; cursor:pointer; background:#fff; color:var(--ink); }
+  header button.primary { background:#3b82f6; color:#fff; }
+  .progress { flex:1 1 200px; min-width:160px; }
+  .bar { height:8px; background:#3a4356; border-radius:4px; overflow:hidden; }
+  .bar > div { height:100%; background:#4ade80; width:0; transition:width .2s; }
+  .progress small { opacity:.85; }
+  .help { padding:10px 16px; color:var(--muted); font-size:13px; border-bottom:1px solid var(--line); background:#fff; }
+  .help b { color:var(--ink); }
+  main { padding:16px; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.flag { border-color:var(--warn); box-shadow:0 0 0 1px var(--warn) inset; }
+  .card.done { opacity:.72; }
+  .thumb { height:200px; background:#ddd center/contain no-repeat; cursor:zoom-in; display:flex; align-items:center; justify-content:center; }
+  .thumb img { max-width:100%; max-height:200px; }
+  .meta { padding:8px 10px 0; display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+  .id { font-weight:700; margin-right:4px; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:10px; background:#eef1f6; color:#344; white-space:nowrap; }
+  .tag.low { background:#fde8d6; color:var(--warn); }
+  .tag.bad { background:#f9dadc; color:var(--bad); }
+  .tag.ok { background:#dcf3e5; color:var(--ok); }
+  .tag.chg { background:#e3ecfb; color:var(--accent); }
+  .fields { padding:8px 10px; display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; font-size:12px; }
+  .fields label { color:var(--muted); }
+  .fields select, .fields input { font:inherit; padding:3px 4px; border:1px solid var(--line); border-radius:5px; width:100%; }
+  .fields select.edited { border-color:var(--accent); background:#f1f6ff; }
+  .note { padding:0 10px 6px; font-size:12px; color:var(--muted); min-height:1em; }
+  .note b { color:var(--bad); font-weight:600; }
+  .actions { margin-top:auto; padding:8px 10px 10px; display:flex; gap:6px; }
+  .actions .btn { flex:1; border-color:var(--line); }
+  .actions .btn.confirm { background:var(--ok); color:#fff; border-color:var(--ok); }
+  .actions .btn.undo { flex:0 0 auto; }
+  #lightbox { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:10; cursor:zoom-out; }
+  #lightbox img { max-width:95vw; max-height:92vh; }
+  #lightbox span { position:absolute; top:12px; left:16px; color:#fff; font-weight:700; }
+  #empty { padding:40px; text-align:center; color:var(--muted); grid-column:1/-1; }
+  #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 14px; border-radius:8px; display:none; z-index:11; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ModelDerm context review</h1>
+  <label>Reviewer <input id="reviewer" size="10" placeholder="your name"></label>
+  <label>Owner <select id="f-owner"></select></label>
+  <label>Category <select id="f-cat"></select></label>
+  <label>Show <select id="f-show">
+    <option value="todo">Needs review (flagged or low confidence)</option>
+    <option value="unreviewed">All not yet reviewed</option>
+    <option value="all">All</option>
+    <option value="changed">Changed by reviewer</option>
+  </select></label>
+  <label>ID <input id="f-id" size="7" placeholder="T00042"></label>
+  <div class="progress"><div class="bar"><div id="bar"></div></div><small id="ptext"></small></div>
+  <button id="bulk" title="Confirm every visible high-confidence image with no flags">Confirm visible unflagged</button>
+  <button id="import">Import CSV</button>
+  <button id="export" class="primary">Export CSV</button>
+  <input id="file" type="file" accept=".csv" hidden>
+</header>
+<div class="help">
+  Each card shows the AI draft. Check the image, change any dropdown that's wrong, then press <b>Confirm</b>.
+  Orange cards are flagged (low confidence, quality issue, copy of another image, or possible label problem), and are shown first.
+  Progress is saved in this browser automatically. When you're done, press <b>Export CSV</b> and put the file in the <code>review</code> folder.
+  Click a photo to enlarge it. Diagnosis labels are hidden except on cards flagged for a label check.
+</div>
+<main id="grid"></main>
+<div id="lightbox"><span id="lb-id"></span><img id="lb-img" alt=""></div>
+<div id="toast"></div>
+
+<script>
+const DATA = __DATA__;
+const IMG_DIR = "../upload3/";
+const OPTIONS = {
+  body_part: ["face","scalp","torso","arms_legs","hands_feet","skin_folds","genital_groin","oral_mucosa","generalized","unclear"],
+  sharpness: ["valid","slight_blur","blurry"],
+  lighting: ["valid","dark","overexposed"],
+  framing: ["valid","cut_off","distant","collage","not_clinical"],
+  label_suspect: ["no","check","yes"],
+};
+const EDITABLE = Object.keys(OPTIONS);
+const STORE_KEY = "modelderm_review_v1";
+
+// ---------- state ----------
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+const rows = DATA.map(r => {
+  const s = saved[r.test_id] || {};
+  const cur = {};
+  EDITABLE.forEach(k => cur[k] = s[k] ?? r[k]);
+  return { orig: r, cur, note: s.note ?? "", status: s.status || "ai_draft", reviewer: s.reviewer || "", at: s.at || "" };
+});
+const byId = Object.fromEntries(rows.map(x => [x.orig.test_id, x]));
+function persist() {
+  const out = {};
+  rows.forEach(x => {
+    if (x.status !== "ai_draft" || x.note || EDITABLE.some(k => x.cur[k] !== x.orig[k]))
+      out[x.orig.test_id] = { ...x.cur, note: x.note, status: x.status, reviewer: x.reviewer, at: x.at };
+  });
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) { /* storage unavailable: export still works */ }
+}
+const isFlagged = x => x.orig.confidence === "low" || x.orig.label_suspect !== "no" || x.orig.framing !== "valid"
+  || x.orig.lighting !== "valid" || x.orig.sharpness !== "valid" || !!x.orig.duplicate_of;
+const isChanged = x => EDITABLE.some(k => x.cur[k] !== x.orig[k]);
+
+// ---------- filters ----------
+const $ = id => document.getElementById(id);
+const owners = ["All", ...new Set(DATA.map(r => r.owner).filter(Boolean))];
+$("f-owner").innerHTML = owners.map(o => `<option>${o}</option>`).join("");
+const cats = ["All", ...new Set(DATA.map(r => r.category))];
+$("f-cat").innerHTML = cats.map(o => `<option>${o}</option>`).join("");
+try { $("reviewer").value = localStorage.getItem(STORE_KEY + "_name") || ""; } catch (e) {}
+$("reviewer").addEventListener("change", e => { try { localStorage.setItem(STORE_KEY + "_name", e.target.value); } catch (er) {} });
+$("f-owner").addEventListener("change", () => {
+  const o = $("f-owner").value;
+  const c = DATA.find(r => r.owner === o);
+  $("f-cat").value = c ? c.category : "All";
+  render();
+});
+["f-cat","f-show"].forEach(id => $(id).addEventListener("change", render));
+$("f-id").addEventListener("input", render);
+
+function visible() {
+  const o = $("f-owner").value, c = $("f-cat").value, show = $("f-show").value, q = $("f-id").value.trim().toUpperCase();
+  return rows.filter(x => (o === "All" || x.orig.owner === o) && (c === "All" || x.orig.category === c)
+      && (!q || x.orig.test_id.includes(q))
+      && (show === "all" || (show === "todo" && isFlagged(x) && x.status === "ai_draft")
+          || (show === "unreviewed" && x.status === "ai_draft") || (show === "changed" && isChanged(x))))
+    .sort((a, b) => (isFlagged(b) - isFlagged(a)) || a.orig.test_id.localeCompare(b.orig.test_id));
+}
+
+// ---------- rendering ----------
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+function card(x) {
+  const r = x.orig, id = r.test_id;
+  const tags = [
+    `<span class="tag">${esc(r.category)}</span>`,
+    `<span class="tag">Fitz ${esc(r.skin_tone)}</span>`,
+    `<span class="tag">${esc(r.img_w)}×${esc(r.img_h)}</span>`,
+    r.confidence === "low" ? `<span class="tag low">low confidence</span>` : "",
+    r.duplicate_of ? `<span class="tag bad">copy of ${esc(r.duplicate_of)}</span>` : "",
+    r.patient_group ? `<span class="tag" title="Photos of the same patient or lesion">group ${esc(r.patient_group)}</span>` : "",
+    x.status === "confirmed" ? `<span class="tag ok">confirmed</span>` : x.status === "changed" ? `<span class="tag chg">changed</span>` : "",
+  ].join("");
+  const sel = k => `<label for="${id}-${k}">${k.replace("_"," ")}</label><select id="${id}-${k}" data-id="${id}" data-k="${k}" class="${x.cur[k] !== r[k] ? "edited" : ""}">`
+    + OPTIONS[k].map(v => `<option${v === x.cur[k] ? " selected" : ""}>${v}</option>`).join("") + `</select>`;
+  const labelLine = r.label_suspect !== "no" && r.label ? `<b>Label: ${esc(r.label)}.</b> ` : "";
+  const hint = r.label_hint && r.label_suspect !== "no" ? ` (${esc(r.label_hint)})` : "";
+  return `<div class="card ${isFlagged(x) ? "flag" : ""} ${x.status !== "ai_draft" ? "done" : ""}" id="c-${id}">
+    <div class="thumb" data-zoom="${id}"><img loading="lazy" src="${IMG_DIR}${id}.jpg" alt="${id}"></div>
+    <div class="meta"><span class="id">${id}</span>${tags}</div>
+    <div class="note">${labelLine}${esc(r.note)}${hint}</div>
+    <div class="fields">${EDITABLE.map(sel).join("")}
+      <label for="${id}-note">your note</label><input id="${id}-note" data-id="${id}" data-k="note" value="${esc(x.note)}"></div>
+    <div class="actions"><button class="btn confirm" data-act="confirm" data-id="${id}">${x.status === "ai_draft" ? "Confirm" : "Confirmed ✓"}</button>
+      ${x.status !== "ai_draft" ? `<button class="btn undo" data-act="undo" data-id="${id}" title="Back to draft">Undo</button>` : ""}</div>
+  </div>`;
+}
+function render() {
+  const v = visible();
+  $("grid").innerHTML = v.length ? v.map(card).join("") : `<div id="empty">Nothing to show with these filters. Try "Show: All".</div>`;
+  progress();
+}
+function progress() {
+  const o = $("f-owner").value;
+  const scope = rows.filter(x => o === "All" || x.orig.owner === o);
+  const done = scope.filter(x => x.status !== "ai_draft").length;
+  const flagged = scope.filter(x => isFlagged(x) && x.status === "ai_draft").length;
+  $("bar").style.width = (scope.length ? 100 * done / scope.length : 0) + "%";
+  $("ptext").textContent = `${done} of ${scope.length} reviewed · ${flagged} flagged left` + (o === "All" ? "" : ` (${o})`);
+}
+function stamp(x) { x.reviewer = $("reviewer").value.trim(); x.at = new Date().toISOString(); }
+function refreshCard(id) {
+  const el = $("c-" + id); if (!el) return;
+  el.outerHTML = card(byId[id]); progress();
+}
+
+// ---------- events ----------
+$("grid").addEventListener("change", e => {
+  const t = e.target, x = byId[t.dataset.id]; if (!x) return;
+  if (t.dataset.k === "note") { x.note = t.value; }
+  else { x.cur[t.dataset.k] = t.value; }
+  x.status = isChanged(x) ? "changed" : (x.status === "changed" ? "confirmed" : x.status);
+  if (x.status !== "ai_draft") stamp(x);
+  persist(); refreshCard(x.orig.test_id);
+});
+$("grid").addEventListener("click", e => {
+  const z = e.target.closest("[data-zoom]");
+  if (z) { $("lb-img").src = IMG_DIR + z.dataset.zoom + ".jpg"; $("lb-id").textContent = z.dataset.zoom; $("lightbox").style.display = "flex"; return; }
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const x = byId[b.dataset.id];
+  if (b.dataset.act === "confirm" && x.status === "ai_draft") { x.status = isChanged(x) ? "changed" : "confirmed"; stamp(x); }
+  if (b.dataset.act === "undo") { EDITABLE.forEach(k => x.cur[k] = x.orig[k]); x.note = ""; x.status = "ai_draft"; x.reviewer = ""; x.at = ""; }
+  persist(); refreshCard(x.orig.test_id);
+});
+$("lightbox").addEventListener("click", () => $("lightbox").style.display = "none");
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("lightbox").style.display = "none"; });
+$("bulk").addEventListener("click", () => {
+  const v = visible().filter(x => !isFlagged(x) && x.status === "ai_draft");
+  if (!v.length) { toast("No unflagged drafts in view. Set Show to “All not yet reviewed” first."); return; }
+  v.forEach(x => { x.status = "confirmed"; stamp(x); });
+  persist(); render(); toast(`Confirmed ${v.length} images`);
+});
+
+// ---------- CSV export / import ----------
+const OUT_COLS = ["test_id","category","owner","skin_tone","img_w","img_h","resolution","sharpness","lighting","framing",
+  "body_part","confidence","label_suspect","duplicate_of","patient_group","label_hint","note","reviewer_note",
+  "review_status","reviewer","reviewed_at","source_category","source_skin_tone","source_resolution","source_quality","source_body_part"];
+const csvCell = v => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function exportCsv() {
+  const lines = [OUT_COLS.join(",")];
+  rows.forEach(x => {
+    const r = { ...x.orig, ...x.cur, reviewer_note: x.note, review_status: x.status, reviewer: x.reviewer, reviewed_at: x.at };
+    if (x.status !== "ai_draft") {
+      r.source_body_part = x.cur.body_part !== x.orig.body_part ? "human_changed" : "human_confirmed";
+      const q = ["sharpness","lighting","framing"].some(k => x.cur[k] !== x.orig[k]);
+      r.source_quality = q ? "human_changed" : "human_confirmed";
+    }
+    lines.push(OUT_COLS.map(c => csvCell(r[c])).join(","));
+  });
+  const o = $("f-owner").value, who = ($("reviewer").value.trim() || (o !== "All" ? o : "team")).replace(/\W+/g, "_");
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `annotations_${who}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast(`Exported ${rows.filter(x => x.status !== "ai_draft").length} reviewed rows (all ${rows.length} rows included)`);
+}
+function parseCsv(text) {
+  const out = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); out.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  const head = out.shift() || [];
+  return out.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+$("export").addEventListener("click", exportCsv);
+$("import").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let n = 0;
+  parseCsv(await f.text()).forEach(r => {
+    const x = byId[r.test_id]; if (!x || !r.review_status || r.review_status === "ai_draft") return;
+    EDITABLE.forEach(k => { if (OPTIONS[k].includes(r[k])) x.cur[k] = r[k]; });
+    x.note = r.reviewer_note || ""; x.status = r.review_status; x.reviewer = r.reviewer || ""; x.at = r.reviewed_at || ""; n++;
+  });
+  e.target.value = ""; persist(); render(); toast(`Imported ${n} reviewed rows from ${f.name}`);
+});
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2600); }
+
+render();
+</script>
+</body>
+</html>

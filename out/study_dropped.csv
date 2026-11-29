@@ -1,0 +1,52 @@
+md5hash,label,cell,cell_rank,reason,img_w,img_h
+8832c1b50af673605d77947b9249f94e,perioral dermatitis,"Acne, sebaceous | I-II",34,too_small,249,467
+df159a481fad4726ac6d1abbe2529468,perioral dermatitis,"Acne, sebaceous | III-IV",19,not_downloaded,,
+37cf84e1e8297ee355805f1c025148de,perioral dermatitis,"Acne, sebaceous | V-VI",3,too_small,298,205
+0d1eb56fcd67699b9d277c7c0b3f8a1d,acne,"Acne, sebaceous | V-VI",26,too_small,293,192
+fa83e64b547abb8596e7ab9938ca44c3,myiasis,Infections and infestations | I-II,1,too_small,290,192
+9f2db59667d6a3b4196db23d691d67b7,paronychia,Infections and infestations | I-II,6,too_small,293,192
+5217ed439faafefe05eb765bb64b7fa6,tick bite,Infections and infestations | I-II,8,too_small,293,192
+22af984a7ffb239c451ffea0e5f47b07,tick bite,Infections and infestations | I-II,17,too_small,298,192
+6247ca4b6d3c3583b2e96e204e2c9db9,tick bite,Infections and infestations | I-II,26,too_small,293,192
+55b213c0d81e70c301c7359da7f2c069,myiasis,Infections and infestations | I-II,28,too_small,287,192
+6dd93b6a751e82cca577b760d2a546a4,paronychia,Infections and infestations | I-II,33,too_small,293,192
+6ed4688c517307e1da50129ece9da64d,folliculitis,Infections and infestations | I-II,36,too_small,130,129
+10111927a1844cd2f84fdd272b4a940f,paronychia,Infections and infestations | I-II,41,too_small,246,279
+6c9f2614f531e64cc35375e358dc4e48,lyme disease,Infections and infestations | I-II,42,too_small,292,192
+dede5e8245327b7be6b3eb3e9c9bfa51,folliculitis,Infections and infestations | I-II,44,too_small,293,192
+6e5c342888ea2c1d4d237416fca52db3,folliculitis,Infections and infestations | I-II,52,too_small,286,192
+5ef49d0ba34ac89686a5dd8aacbcaa77,lyme disease,Infections and infestations | III-IV,1,too_small,287,192
+044e90cb805d8cc32fefd29359341e03,tick bite,Infections and infestations | III-IV,5,too_small,296,210
+24e68a7210b0f24b8bfb1f332d187777,folliculitis,Infections and infestations | III-IV,6,too_small,130,104
+d1d7e8af1a2be535695a8dabee8c7d97,lyme disease,Infections and infestations | III-IV,10,too_small,227,316
+b0d514fd0caba2751398c9975af40f17,nematode infection,Infections and infestations | III-IV,18,too_small,286,192
+84c843622540c86054bdbf14f574d4d7,paronychia,Infections and infestations | III-IV,40,too_small,316,243
+27c92774a79bfbe80f34238be26427c3,paronychia,Infections and infestations | III-IV,49,too_small,293,192
+6657abf8c252bf3bbe6940957a9aa302,eczema,"Inflammatory, chronic | I-II",6,too_small,293,192
+9aac8fefb791c2ccf112c799b3d0c5b5,allergic contact dermatitis,"Inflammatory, chronic | I-II",33,too_small,135,192
+2b94abc3406dcc05d5b3d3ff78e0a8a4,pustular psoriasis,"Inflammatory, chronic | I-II",37,too_small,289,192
+6cae680fb52f29577297ee19ef5a142a,eczema,"Inflammatory, chronic | I-II",40,too_small,293,192
+4da2816b2d03be31163f0575c8ef920a,eczema,"Inflammatory, chronic | III-IV",24,too_small,293,192
+09253e5693ec114ac6c7cfbf80e335fd,lichen planus,"Inflammatory, chronic | III-IV",41,too_small,390,249
+42902c0f37237ca2475639db649d374a,pustular psoriasis,"Inflammatory, chronic | V-VI",28,too_small,292,192
+4a0b70d842f5188bd7a3d6e1d814b97f,neurodermatitis,"Inflammatory, chronic | V-VI",43,too_small,296,215
+a616871a996c6434b4d9d1130870f886,becker nevus,Skin tumors | I-II,7,not_downloaded,,
+60223977a479ed35f4429fd9dd0d0972,becker nevus,Skin tumors | I-II,23,not_downloaded,,
+3c8561db288ae7144a8e09b49121b132,kaposi sarcoma,Skin tumors | I-II,29,not_downloaded,,
+c36abe2db70469f33b862a4c7757c2fe,actinic keratosis,Skin tumors | I-II,34,too_small,293,192
+079ae7d3ebe5cf9bfe97e1e29bbfd780,kaposi sarcoma,Skin tumors | I-II,45,not_downloaded,,
+7a9d20013b87019f62372a31dc98ac92,malignant melanoma,Skin tumors | III-IV,3,too_small,346,243
+6dba48622336596a9576d587ce702142,kaposi sarcoma,Skin tumors | III-IV,9,not_downloaded,,
+95189ee05b838eae30e5e28a3e2b28cc,actinic keratosis,Skin tumors | III-IV,10,too_small,288,192
+6fb2d900b06d69c873a29c7bee2c2277,becker nevus,Skin tumors | III-IV,20,not_downloaded,,
+64ba283eeed948b9af16855140ee78f6,kaposi sarcoma,Skin tumors | III-IV,25,not_downloaded,,
+d426cd06dab461c27fac4964b9865769,actinic keratosis,Skin tumors | III-IV,26,too_small,293,192
+a20fb796843188fa92dd9a1553926be3,lentigo maligna,Skin tumors | III-IV,32,too_small,286,192
+ba91b9271c0ca0a534ca96e0bab9d98a,lentigo maligna,Skin tumors | III-IV,48,too_small,283,192
+16732968b8b8bf0e9dc529bb65031adf,malignant melanoma,Skin tumors | III-IV,50,too_small,298,192
+a9f949191444e250146b49ff8c95c6ac,malignant melanoma,Skin tumors | V-VI,4,too_small,320,240
+629c6d2a96d0084137cfcb51875f2c79,kaposi sarcoma,Skin tumors | V-VI,19,not_downloaded,,
+9a049a3ca3f96ae3356d30d1486f7bef,halo nevus,Skin tumors | V-VI,22,too_small,284,192
+6b6705ed6b9483de34a5293136ece4d7,kaposi sarcoma,Skin tumors | V-VI,27,not_downloaded,,
+4f56807f47fe9a2dd46fbed3d38ad8c7,kaposi sarcoma,Skin tumors | V-VI,34,not_downloaded,,
+c4b11cbc9b40271ec50817be6388814c,kaposi sarcoma,Skin tumors | V-VI,47,not_downloaded,,
