@@ -41,9 +41,208 @@ python -c "import selenium; print(selenium.__version__)"
 
 ---
 
-## How to run
+## Group guide (start here)
 
-Run these from the repository folder in PowerShell. `pilot.ps1` also installs Selenium if it is missing.
+Everything a group member needs: getting the project, viewing the results, re-running the analysis, running ModelDerm, and pushing changes. All work happens on the **`pilot2-resume`** branch until the study is finished. Don't push to `main`.
+
+Commands below are for **PowerShell on Windows**, run from the project folder (the folder containing `README.md`). On macOS/Linux use `python3` and forward slashes, and run `.ps1` steps as the individual `python` commands shown next to them.
+
+### 1. Get the project
+
+**Install once:** [Git](https://git-scm.com/downloads), Python 3.10+ (tick *Add python.exe to PATH*), and Google Chrome. Then:
+
+```powershell
+python -m pip install --upgrade selenium matplotlib
+```
+
+Selenium is only needed to send images to ModelDerm; matplotlib only for the charts. The analysis scripts otherwise use the standard library.
+
+**First time (clone):**
+
+```powershell
+git clone https://github.com/muhammadtokhi-sjsu/ModelDerm-Testing.git
+cd ModelDerm-Testing
+git switch pilot2-resume
+```
+
+The clone is several hundred MB because the study images are tracked (team decision, see *Limitations*), so give it a few minutes.
+
+**Already cloned (get the latest):**
+
+```powershell
+git fetch origin
+git switch pilot2-resume        # only needed if you're on another branch
+git pull                        # brings in everyone's pushed changes
+```
+
+**Check you're up to date:**
+
+```powershell
+git branch --show-current       # should print pilot2-resume
+git status                      # "Your branch is up to date with 'origin/pilot2-resume'"
+git log --oneline -5            # latest commits, newest first
+```
+
+> Git for Windows converts line endings automatically (`core.autocrlf=true`). Leave that setting alone, or every file will look changed.
+
+### 2. View the results (nothing to run)
+
+| What | Where | How to open |
+|---|---|---|
+| **Summary tables:** accuracy overall and by category, skin type, body part, resolution, model version; rejections; missed malignancies; calibration; duplicate consistency | `reports_partial/summary.md` | Click it on GitHub (renders as formatted tables), or open in VS Code and press `Ctrl+Shift+V` |
+| **Pass/fail verdict** (step 7) | `reports_partial/validation.md` | Same as above |
+| **Charts** (11 PNGs with an index) | `reports_partial/charts/README.md` | Click it on GitHub to see every chart with its caption; the PNGs are in the same folder |
+| **Interactive dashboard:** filters, hover details, sortable image table | `reports_partial/dashboard.html` | After `git pull`, double-click the file or run `start reports_partial\dashboard.html`. GitHub shows HTML as code, so it must be opened from your own copy |
+| **Per-image results** | `reports_partial/scored_images.csv` | Excel or any spreadsheet |
+| **Published snapshot** (shareable page, core results) | Ask Muhammad to share the link | Private until shared; opens in the browser |
+
+`reports_partial/` holds results from the **incomplete** run and is stamped *PARTIAL RUN* everywhere: use it to check the analysis, not to quote numbers. When the run is complete, the same files appear in **`reports/`**, and those are the final results.
+
+### 3. Re-run the analysis (no uploads to ModelDerm)
+
+This is safe to do at any time: it only reads the study files and rewrites the report folder.
+
+**One command for everything (steps 6–9):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_report.ps1 -Out reports_partial   # while the run is incomplete
+powershell -ExecutionPolicy Bypass -File .\run_report.ps1                        # final results -> reports\
+```
+
+It runs, in order: `score` → `validate` → `report` → `dashboard`, installs matplotlib if it's missing, and prints the validation verdict at the end. A **FAIL** verdict is a result, not an error.
+
+**Or run each step yourself.** All four live in `Claude outputs\study_analysis.py` and share `--out` (the report folder, default `reports`):
+
+```powershell
+python "Claude outputs\study_analysis.py" score     --out reports_partial
+python "Claude outputs\study_analysis.py" validate  --out reports_partial
+python "Claude outputs\study_analysis.py" report    --out reports_partial
+python "Claude outputs\study_analysis.py" dashboard --out reports_partial
+```
+
+| Command | Option | Default | What it does |
+|---|---|---|---|
+| `score` (step 6) | `--out` | `reports` | Folder for `scored_images.csv`, `metrics.csv`, `consistency.csv`, `summary.md` |
+| | `--predictions` | `predictions_study.csv` | ModelDerm results file to score |
+| | `--root` | the project folder | Only needed if you run the script from elsewhere |
+| `validate` (step 7) | `--out` | `reports` | Folder with `metrics.csv`; writes `validation.md` there |
+| | `--metric` | `top3` | `top1`, `top3`, `top5`, `strict_top1`, `strict_top3`, `category_top1`, `category_top3` |
+| | `--min-acc` | `0.5` | Minimum accuracy per skin-type group (0.5 = 50%) |
+| | `--max-gap` | `0.15` | Maximum gap between best and worst skin-type group (0.15 = 15 points) |
+| | `--min-n` | `20` | Groups smaller than this are reported, not gated |
+| | `--scope` | `core` | `core` (test-model labels) or `supplementary` |
+| | `--view` | `all` | `all`, or `clean` to leave out suspect labels |
+| | `--max-missed-malignant` | off | e.g. `0.1` to fail if over 10% of malignant images get no malignant answer |
+| `report` (step 8) | `--out` | `reports` | Writes the PNGs and `charts/README.md` to `<out>/charts/` |
+| | `--dpi` | `200` | Image resolution |
+| `dashboard` (step 9) | `--out` | `reports` | Writes `<out>/dashboard.html` |
+| | `--json` | off | Also writes `dashboard_data.json`, used to refresh the published snapshot |
+
+Examples: `validate --out reports_partial --metric strict_top3` checks the rules with specific disease names only; `validate --out reports_partial --view clean` leaves out suspect labels. `validate` exits with code 1 on FAIL, so it can run as a CI step.
+
+### 4. Send images to ModelDerm (coordinate first)
+
+The study run (step 3) and the edited-image test (step 3b) upload images to ModelDerm, a free research service that **throttled us after about 150 uploads in an hour**. So:
+
+- **Only one person runs uploads at a time.** Say so in the group chat before you start and when you stop. Two people running at once doubles the load and creates conflicting results files.
+- **Pull first** (`git pull`) so you continue from everyone's latest results.
+- **Check the service will accept you:** upload `upload3\T00157.jpg` by hand at modelderm.com. If you get the *"An error occurred during processing … ERROR_INVALID_CONTENTS"* alert, the limit is still active: try again later. Don't work around it with another network, browser or account.
+- **Run in small, slow sessions** (about 80 images, roughly 1.5 hours):
+
+```powershell
+python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evidence evidence3 --delay 60 --limit 80
+```
+
+A Chrome window opens and works by itself; leave it alone. Finished images are skipped, so the same command simply continues where the last session stopped. Ctrl+C stops it safely.
+
+| Option | Default | What it does |
+|---|---|---|
+| `--delay` | `15` | Seconds between images. Use `60` for the study |
+| `--limit` | `0` (all) | Stop after this many images in this session |
+| `--timeout` | `120` | Seconds to wait for a result after Submit |
+| `--retries` | `1` | Extra tries for an image that errors |
+| `--min-side` | `250` | Skip images whose short side is smaller (ModelDerm refuses them) |
+| `--breaker` | `5` | Pause if this many new images in a row are refused (possible throttling); `0` turns it off |
+| `--breaker-pause` | `600` | Seconds to pause when that happens; if refusals continue after the pause, the run stops |
+| `--evidence` | `evidence` | Folder for the screenshot and saved page of every result |
+| `--headless` | off | Run Chrome without a window |
+
+Every attempt is logged with timestamps in `predictions_study_attempts.csv`. Images refused earlier are retried at the end of each session.
+
+**When the session ends, share the results straight away** so the next person continues from them:
+
+```powershell
+git pull
+git add predictions_study.csv predictions_study_attempts.csv evidence3
+git commit -m "Study run: session <your name>, images up to T00xxx"
+git push
+```
+
+Then run `run_report.ps1 -Out reports_partial` and push the refreshed reports (see 5).
+
+**Retry for images still refused at the very end** (plain-JPEG copies; only after the main run is finished):
+
+```powershell
+python modelderm_runner.py run out\retry_reencoded.csv upload3_reencoded predictions_study.csv --evidence evidence3 --delay 60
+```
+
+### 5. Push your changes
+
+**Every time:**
+
+```powershell
+git pull                                    # 1. get others' changes first
+git status                                  # 2. see what you changed
+git add <files you changed>                 # 3. stage them (or a folder, e.g. git add reports_partial)
+git commit -m "Short description of what you did"
+git push                                    # 4. publish to GitHub
+```
+
+- **What to commit:** code and documentation changes; report folders after re-running `run_report.ps1`; `predictions_study.csv`, its attempts log and `evidence3\` at the end of an upload session.
+- **What not to do:** don't edit `predictions_study.csv`, `out\study.csv`, `review\annotations.csv` or `label_map.csv` by hand without telling the group (the analysis depends on them); don't commit while an upload run is still writing its files; don't push to `main`.
+- **Commit messages** say what changed and why, e.g. `Re-run report after session 3 (240 images)`.
+
+**If `git push` is rejected** ("Updates were rejected because the remote contains work that you do not have"): someone pushed first. Run `git pull`, then `git push` again.
+
+**If `git pull` reports a merge conflict:**
+- In a **generated file** (anything under `reports_partial\` or `reports\`): take either version, re-run `run_report.ps1`, then commit. The files are rebuilt from the data anyway:
+  ```powershell
+  git checkout --theirs reports_partial
+  powershell -ExecutionPolicy Bypass -File .\run_report.ps1 -Out reports_partial
+  git add reports_partial
+  git commit -m "Merge and regenerate reports"
+  git push
+  ```
+- In **`predictions_study.csv`**: two people ran uploads at once. Don't resolve it by guessing; tell the group, as both sets of results need keeping.
+- In **code or `PLAN.md`**: open the file, keep the right lines between the `<<<<<<<` / `=======` / `>>>>>>>` markers, delete the markers, then `git add <file>`, `git commit` and `git push`.
+
+**Bigger changes (optional):** work on your own branch and open a pull request into `pilot2-resume`, so the group can review first:
+
+```powershell
+git switch -c <yourname>-<change>           # e.g. likhita-new-chart
+# ... edit, then git add / git commit as usual ...
+git push -u origin <yourname>-<change>
+```
+
+Then on GitHub: *Compare & pull request*, base `pilot2-resume`. `pilot2-resume` is merged into `main` once, when the study is complete.
+
+### 6. Quick reference
+
+| I want to… | Command |
+|---|---|
+| Get the latest version | `git pull` |
+| See the current results | Open `reports_partial\summary.md`, `charts\README.md` or `dashboard.html` |
+| Rebuild all results | `powershell -ExecutionPolicy Bypass -File .\run_report.ps1 -Out reports_partial` |
+| Check the rules with strict scoring | `python "Claude outputs\study_analysis.py" validate --out reports_partial --metric strict_top3` |
+| Run an upload session (after telling the group) | `python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evidence evidence3 --delay 60 --limit 80` |
+| Share my changes | `git pull`, `git add …`, `git commit -m "…"`, `git push` |
+| See the full plan and decisions | `PLAN.md` |
+
+---
+
+## Pilot commands (history)
+
+How the two pilots were run, kept for reference. For the current study, use the [Group guide](#group-guide-start-here). `pilot.ps1` also installs Selenium if it is missing.
 
 ```powershell
 # 1) First-time setup: install Selenium, fetch the CSV, build the manifest, run 1 image
@@ -72,7 +271,8 @@ python modelderm_runner.py validate predictions_pilot2_scored.csv --min-top3 0.5
 
 - [Abstract](#abstract)
 - [Dependencies and installation](#dependencies-and-installation)
-- [How to run](#how-to-run)
+- [Group guide (start here)](#group-guide-start-here)
+- [Pilot commands (history)](#pilot-commands-history)
 - [What it does](#what-it-does)
 - [Repository layout](#repository-layout)
 - [How it works](#how-it-works)
@@ -119,6 +319,21 @@ A QA test harness that evaluates the image classifier on [ModelDerm](https://www
 | `upload/`, `upload2/` | Images actually sent to ModelDerm, renamed to neutral IDs (`T00001.jpg`, …) |
 | `evidence/`, `evidence2/` | A screenshot and the saved HTML of ModelDerm's result page for every image, plus `*_errorN.*` when something failed |
 | `predictions_pilot*.csv` | Raw ModelDerm output per test image |
+| `PLAN.md` | **The study plan**: decisions, every step's status, and how each part works |
+| `Claude outputs/study_analysis.py` | Analysis for steps 6–9: `score`, `validate`, `report`, `dashboard` |
+| `Claude outputs/dashboard_template.html` | Template for the interactive dashboard |
+| `run_report.ps1` | Runs steps 6–9 in one go (`-Out reports_partial` while the run is incomplete) |
+| `study_prep.ps1` | Downloads the study candidates and builds the final study set (step 2, done) |
+| `out/categories.csv` | The 114 dataset labels → four test-model categories, with the core flag |
+| `out/study.csv`, `upload3/` | The study set: 516 images, 43 per category × skin-type group, with ground truth |
+| `out/study_candidates.csv`, `out/study_dropped.csv` | Ranked candidates and the ones skipped (too small / not downloaded) |
+| `predictions_study.csv`, `predictions_study_attempts.csv`, `evidence3/` | Study run: ModelDerm results, every attempt with timestamps, saved result pages |
+| `label_map.csv` | ModelDerm names that count as correct for each label (AI-derived; generic answers listed separately) |
+| `review/annotations.csv` | Body part, resolution, quality, duplicates and suspect labels per image (AI-derived) |
+| `review/annotate.html` + scripts | Optional human check of the annotations (not used) |
+| `upload3_reencoded/`, `out/retry_reencoded.csv` | Plain-JPEG copies of refused images, for a final retry |
+| `reports_partial/` | Results from the incomplete run (testing only): summary, validation, charts, dashboard |
+| `reports/` | Final results, once the run is complete |
 
 > Two copies of `modelderm_runner.py` exist (repo root and `Claude outputs/`) and are kept identical. The PowerShell scripts call the one in `Claude outputs/`. Consider keeping just one.
 
@@ -325,12 +540,11 @@ The upload selectors (`#fileinput`, `.cropit-image-zoom-input`, `#submit_button`
 
 ## Current status
 
-- Pipeline and Selenium runner work end to end.
-- Pilot 1: 1 image (aplasia cutis), a strict miss. The model's top answer was "Nonspecific"; "Scar" was 3rd.
-- Pilot 2 (95 images, 1 per disease): in progress. At the last check, 49 images had succeeded, and T00013 (too small) and T00030 ("SUBMIT AGAIN") were rejected.
-- Next: finish the pilot, fill in `label_map.csv`, run `score`, then choose the full test-set size (646 or 1,544 images).
+*Updated 2026-11-29. Full detail per step is in `PLAN.md`.*
 
-Run times at the default 15 s delay are about 20 s per image: about 30 minutes for 95 images, 3.5 hours for 646, and 8.5 hours for 1,544.
+- **Done:** pilots 1–2; four-category study set (516 images); AI-derived context labels and label map; analysis, pass/fail rules, charts and dashboard (steps 6–9), all tested on partial data.
+- **In progress:** the study run (step 3). 159 of 516 images have results; it was paused when ModelDerm throttled uploads and continues in slower sessions (Group guide, section 4).
+- **Next:** finish the run, run the edited-image test (step 3b), run `run_report.ps1` for the final results in `reports/`, write up (step 10), and open a pull request into `main`.
 
 ---
 
@@ -361,12 +575,19 @@ Run times at the default 15 s delay are about 20 s per image: about 30 minutes f
 | `download` fails every DermaAmin image | Run `resolve-dermaamin` first, or pass `--resolved-from out\manifest.csv`. |
 | `resolve-dermaamin` was interrupted | Run it again; it resumes from `out\dermaamin_media.json.partial`. |
 | `ModuleNotFoundError: selenium` | `python -m pip install selenium` |
+| `ModuleNotFoundError: matplotlib` | `python -m pip install matplotlib` (`run_report.ps1` does this for you) |
+| *"running scripts is disabled on this system"* | Start `.ps1` files as `powershell -ExecutionPolicy Bypass -File .\name.ps1` |
+| `python` is not recognized | Reinstall Python with *Add python.exe to PATH* ticked, or use `py` instead of `python` |
+| Uploads all fail with *ERROR_INVALID_CONTENTS* | ModelDerm is throttling. Stop, wait, and check by uploading `upload3\T00157.jpg` by hand before resuming |
+| `git push` rejected | Someone pushed first: `git pull`, then `git push` |
+| Every file shows as modified in `git status` | Line-ending setting changed: run `git config core.autocrlf true` |
+| `dashboard.html` shows code on GitHub | Open it from your own copy after `git pull` (double-click, or `start reports_partial\dashboard.html`) |
 
 ---
 
 ## Suggested .gitignore
 
-The images and evidence are large, and the images can't be redistributed:
+**Team decision (2026-11-29): images, uploads and evidence stay tracked** so every group member gets them from GitHub; the repository's `.gitignore` only ignores Python caches. Keep the repository private or at least non-commercial (Fitzpatrick17k is CC BY-NC-SA 3.0). If it ever becomes public, ignore these instead:
 
 ```gitignore
 out/images/

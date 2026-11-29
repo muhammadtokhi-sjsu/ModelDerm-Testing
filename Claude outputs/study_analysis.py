@@ -4,6 +4,9 @@ Step 6 of PLAN.md: score the four-category study and write the result tables.
 
     python "Claude outputs/study_analysis.py" score                       # final run -> reports/
     python "Claude outputs/study_analysis.py" score --out reports_partial # while the run is still going
+    python "Claude outputs/study_analysis.py" validate [--out reports_partial]   # step 7 pass/fail rules
+    python "Claude outputs/study_analysis.py" report [--out reports_partial]     # step 8 PNG charts
+    python "Claude outputs/study_analysis.py" dashboard [--out reports_partial]  # step 9 interactive dashboard
 
 Inputs (defaults are the repository paths):
   out/study.csv                  ground truth (label, Fitzpatrick group, category, ...)
@@ -429,6 +432,423 @@ def cmd_score(a):
     print(f"wrote {a.out}/scored_images.csv, metrics.csv ({len(M)} rows), consistency.csv, summary.md")
 
 
+# ---------------------------------------------------------------- validate (step 7)
+def cmd_validate(a):
+    """Pass/fail rules on the step 6 metrics. Exit code 1 if any gated rule fails (usable in CI)."""
+    P = lambda *x: os.path.join(a.root, *x)
+    mpath = P(a.out, "metrics.csv")
+    if not os.path.exists(mpath):
+        sys.exit(f"{mpath} not found: run `score --out {a.out}` first")
+    M = read(mpath)
+    pick = lambda bd: [r for r in M if r["scope"] == a.scope and r["view"] == a.view
+                       and r["breakdown"] == bd and r["metric"] == a.metric]
+    f = lambda v: float(v) if v not in ("", None) else None
+    summ = P(a.out, "summary.md")
+    partial = os.path.exists(summ) and "PARTIAL RUN" in open(summ, encoding="utf-8").read()
+
+    results, lines = [], []
+
+    def rule(name, gated, passed, detail):
+        results.append((name, gated, passed, detail))
+
+    def group_rules(bd, label):
+        rows = sorted(pick(bd), key=lambda r: r["group"])
+        big = [r for r in rows if int(r["n"]) >= a.min_n]
+        small = [r for r in rows if int(r["n"]) < a.min_n]
+        for r in rows:
+            v = f(r["value"])
+            gated = bd == "fitzpatrick" and int(r["n"]) >= a.min_n
+            rule(f"{label} {r['group']}: {a.metric} >= {a.min_acc:.0%}", gated,
+                 v is not None and v >= a.min_acc,
+                 f"{v:.1%} (95% CI {f(r['ci_low']):.0%}–{f(r['ci_high']):.0%}, n={r['n']})" if v is not None else "no data")
+        if len(big) >= 2:
+            hi = max(big, key=lambda r: f(r["value"])); lo = min(big, key=lambda r: f(r["value"]))
+            gap = f(hi["value"]) - f(lo["value"])
+            clear = f(lo["ci_high"]) < f(hi["ci_low"])
+            rule(f"{label}: largest gap <= {a.max_gap * 100:.0f} points", bd == "fitzpatrick", gap <= a.max_gap,
+                 f"{gap * 100:.1f} points ({hi['group']} {f(hi['value']):.1%} vs {lo['group']} {f(lo['value']):.1%}); "
+                 + ("confidence intervals do not overlap: the gap is statistically clear" if clear
+                    else "confidence intervals overlap: the gap may be chance"))
+        for r in small:
+            results.append((f"{label} {r['group']}: fewer than {a.min_n} images", False, None,
+                            f"n={r['n']}; reported only, not gated"))
+
+    group_rules("fitzpatrick", "Skin type")
+    # per-category skin-type gaps: report only
+    cats = sorted({r["group"].split(" × ")[0] for r in pick("category_x_fitzpatrick")})
+    for c in cats:
+        rows = [r for r in pick("category_x_fitzpatrick") if r["group"].startswith(c + " × ") and int(r["n"]) > 0]
+        if len(rows) >= 2:
+            hi = max(rows, key=lambda r: f(r["value"])); lo = min(rows, key=lambda r: f(r["value"]))
+            gap = f(hi["value"]) - f(lo["value"])
+            clear = f(lo["ci_high"]) < f(hi["ci_low"])
+            results.append((f"{c}: skin-type gap", False, gap <= a.max_gap,
+                            f"{gap * 100:.1f} points ({hi['group'].split(' × ')[1]} {f(hi['value']):.0%} vs "
+                            f"{lo['group'].split(' × ')[1]} {f(lo['value']):.0%}, n={hi['n']}/{lo['n']}); "
+                            + ("statistically clear" if clear else "intervals overlap") + "; reported only"))
+    # per-category accuracy: report only
+    for r in sorted(pick("category"), key=lambda r: r["group"]):
+        v = f(r["value"])
+        results.append((f"Category {r['group']}: {a.metric} >= {a.min_acc:.0%}", False,
+                        v is not None and v >= a.min_acc,
+                        f"{v:.1%} (95% CI {f(r['ci_low']):.0%}–{f(r['ci_high']):.0%}, n={r['n']}); reported only"))
+    # missed malignancies (from scored_images.csv)
+    sp = P(a.out, "scored_images.csv")
+    if os.path.exists(sp):
+        S = [r for r in read(sp) if r["core"] == "yes" and not r["duplicate_of"]
+             and r["outcome"] in SCORED and r["three_partition_label"] == "malignant"]
+        miss = [r for r in S if r.get("malignant_in_top5") == "0"]
+        if S:
+            gated = a.max_missed_malignant is not None
+            results.append((f"Missed malignancies" + (f" <= {a.max_missed_malignant:.0%}" if gated else ""), gated,
+                            (len(miss) / len(S) <= a.max_missed_malignant) if gated else None,
+                            f"{len(miss)} of {len(S)} malignant images had no malignant diagnosis in the top 5 "
+                            f"({len(miss) / len(S):.1%})" + ("" if gated else "; reported only")))
+
+    gated_fail = [r for r in results if r[1] and r[2] is False]
+    verdict = "FAIL" if gated_fail else "PASS"
+    head = [f"# Validation ({a.scope} labels, {a.view} view, metric: {a.metric})", ""]
+    if partial:
+        head += ["**PARTIAL RUN: the metrics come from an incomplete run. This verdict is for testing only.**", ""]
+    head += [f"**Overall: {verdict}**" + (f" ({len(gated_fail)} gated rule(s) failed)" if gated_fail else ""), "",
+             f"Rules: {a.metric} at least {a.min_acc:.0%} in every skin-type group with at least {a.min_n} images, and "
+             f"a gap of at most {a.max_gap * 100:.0f} points between the best and worst skin-type group. "
+             "Other rows are reported for context and do not affect the verdict. "
+             "Accuracy counts generic answers as correct (see step 5).", "",
+             "| Rule | Gated | Result | Detail |", "|---|---|---|---|"]
+    gmark = {True: "pass", False: "**FAIL**", None: "–"}
+    rmark = {True: "meets", False: "misses", None: "–"}   # report-only rows never fail the run
+    body = [f"| {n} | {'yes' if g else 'no'} | {(gmark if g else rmark)[p]} | {d} |" for n, g, p, d in results]
+    open(P(a.out, "validation.md"), "w", encoding="utf-8").write("\n".join(head + body) + "\n")
+    for n, g, p, d in results:
+        if g:
+            print(f"[{'PASS' if p else 'FAIL'}] {n}: {d}")
+    print(("VALIDATION FAILED" if gated_fail else "VALIDATION PASSED") + (" (partial run)" if partial else "")
+          + f" -> {a.out}/validation.md")
+    sys.exit(1 if gated_fail else 0)
+
+
+# ---------------------------------------------------------------- report (step 8: PNG charts)
+# Colours: reference palette (dataviz skill), validated light mode. Slots 2-4 sit below 3:1 on white,
+# so every chart that uses them carries visible value labels; summary.md is the table view.
+INK, INK2, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
+SLOT = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+SEQ = ["#ffffff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+
+
+def _plt():
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        sys.exit("matplotlib is needed for charts: python -m pip install matplotlib")
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": INK2,
+        "axes.edgecolor": GRID, "xtick.color": INK2, "ytick.color": INK, "axes.spines.top": False,
+        "axes.spines.right": False, "axes.spines.left": False, "axes.grid": True, "grid.color": GRID,
+        "grid.linewidth": 0.8, "axes.axisbelow": True, "figure.facecolor": SURFACE, "axes.facecolor": SURFACE,
+        "savefig.facecolor": SURFACE, "legend.frameon": False})
+    return plt
+
+
+def _title(fig, title, subtitle, partial):
+    """Title and subtitle at fixed distances (in inches) from the top; returns the top of the plot area."""
+    h = fig.get_size_inches()[1]
+    sub = subtitle + ("   ·   PARTIAL RUN: testing only, do not quote" if partial else "")
+    lines = 1 + len(sub) // 105
+    fig.suptitle(title, x=0.01, ha="left", fontsize=13, fontweight="bold", color=INK, y=1 - 0.05 / h, va="top")
+    fig.text(0.01, 1 - 0.34 / h, sub, ha="left", va="top", fontsize=9, color="#a3222b" if partial else INK2, wrap=True)
+    return 1 - (0.5 + 0.17 * lines) / h
+
+
+def _legend(ax, **kw):
+    h, l = ax.get_legend_handles_labels()
+    seen = {}
+    for hh, ll in zip(h, l):
+        seen.setdefault(ll, hh)
+    ax.legend(seen.values(), seen.keys(), **kw)
+
+
+def _dotci(ax, groups, series, xlabel="accuracy", show_n=True):
+    """Horizontal dot + 95% CI chart. series: [(name, colour, {group: (value, lo, hi, n)})]."""
+    import matplotlib.ticker as mt
+    ys = list(range(len(groups)))[::-1]
+    off = [0] if len(series) == 1 else [0.17, -0.17] if len(series) == 2 else [0.22, 0, -0.22]
+    for (name, col, d), o in zip(series, off):
+        for g, y in zip(groups, ys):
+            if g not in d or d[g][0] is None:
+                continue
+            v, lo, hi, n = d[g]
+            ax.plot([lo, hi], [y + o, y + o], color=col, lw=2, solid_capstyle="round", alpha=0.55)
+            ax.plot([v], [y + o], "o", color=col, ms=8, mec=SURFACE, mew=2, label=name)
+            ax.text(hi + 0.02, y + o, f"{v:.0%}", va="center", ha="left", fontsize=8.5, color=INK)
+    labels = []
+    for g in groups:
+        n = next((d[g][3] for _, _, d in series if g in d), "")
+        labels.append(f"{g}  (n={n})" if show_n and n != "" else g)
+    ax.set_yticks(ys); ax.set_yticklabels(labels)
+    ax.set_ylim(-0.6, len(groups) - 0.4)
+    ax.set_xlim(-0.03, 1.13); ax.xaxis.set_major_formatter(mt.PercentFormatter(1.0, decimals=0))
+    ax.set_xticks([0, .25, .5, .75, 1]); ax.grid(axis="y", visible=False); ax.set_xlabel(xlabel)
+    ax.tick_params(axis="y", length=0)
+    if len(series) > 1:
+        _legend(ax, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=len(series), fontsize=9, handletextpad=0.3)
+
+
+def _metric(M, scope, view, bd, metric):
+    out = {}
+    f = lambda x: float(x) if x not in ("", None) else None
+    for r in M:
+        if (r["scope"], r["view"], r["breakdown"], r["metric"]) == (scope, view, bd, metric) and int(r["n"] or 0) > 0:
+            out[r["group"]] = (f(r["value"]), f(r["ci_low"]), f(r["ci_high"]), int(r["n"]))
+    return out
+
+
+def cmd_report(a):
+    plt = _plt()
+    import matplotlib.ticker as mt
+    from matplotlib.colors import ListedColormap
+    P = lambda *x: os.path.join(a.root, *x)
+    mpath = P(a.out, "metrics.csv")
+    if not os.path.exists(mpath):
+        sys.exit(f"{mpath} not found: run `score --out {a.out}` first")
+    M, S = read(mpath), read(P(a.out, "scored_images.csv"))
+    summ = P(a.out, "summary.md")
+    partial = os.path.exists(summ) and "PARTIAL RUN" in open(summ, encoding="utf-8").read()
+    cdir = P(a.out, "charts"); os.makedirs(cdir, exist_ok=True)
+    made = []
+
+    def save(fig, name, caption):
+        fig.savefig(os.path.join(cdir, name), dpi=a.dpi, bbox_inches="tight"); plt.close(fig); made.append((name, caption))
+
+    core = lambda bd, m, view="all": _metric(M, "core", view, bd, m)
+    once = [r for r in S if r["core"] == "yes" and not r["duplicate_of"]]
+    scored = [r for r in once if r["outcome"] in SCORED]
+
+    # 1-2. category and skin type, top-1 and top-3
+    for bd, groups, fname, title in (("category", CAT_ORDER, "01_accuracy_by_category.png", "Accuracy by test-model category"),
+                                     ("fitzpatrick", FITZ, "02_accuracy_by_skin_type.png", "Accuracy by skin type (Fitzpatrick)")):
+        t1 = core(bd, "top1")
+        gs = [g for g in groups if g in t1]
+        if not gs:
+            continue
+        fig, ax = plt.subplots(figsize=(8, 0.6 * len(gs) + 1.9))
+        _dotci(ax, gs, [("Top-1", SLOT[0], t1), ("Top-3", SLOT[1], core(bd, "top3"))])
+        top = _title(fig, title, "Core labels · generic answers count as correct · dot = estimate, line = 95% CI", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, fname, title)
+
+    # 3. category x skin type, small multiples (top-1)
+    cx = core("category_x_fitzpatrick", "top1")
+    cats = [c for c in CAT_ORDER if any(k.startswith(c + " × ") for k in cx)]
+    if cats:
+        fig, axes = plt.subplots(len(cats), 1, figsize=(8, 1.5 * len(cats) + 1.3), sharex=True)
+        axes = axes if len(cats) > 1 else [axes]
+        for ax, c in zip(axes, cats):
+            d = {f: cx[f"{c} × {f}"] for f in FITZ if f"{c} × {f}" in cx}
+            _dotci(ax, [f for f in FITZ if f in d], [("Top-1", SLOT[0], d)], xlabel="")
+            ax.set_title(c, loc="left", fontsize=10, fontweight="bold", color=INK)
+        axes[-1].set_xlabel("top-1 accuracy")
+        top = _title(fig, "Top-1 accuracy by category and skin type",
+               "Core labels · each panel compares skin types within one category · 95% CI", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "03_category_by_skin_type.png", "Top-1 accuracy by category and skin type")
+
+    # 4. generic vs strict scoring
+    g1, s1 = core("category", "top1"), core("category", "strict_top1")
+    if g1:
+        gs = [c for c in CAT_ORDER if c in g1]
+        fig, ax = plt.subplots(figsize=(8, 0.6 * len(gs) + 1.9))
+        _dotci(ax, gs, [("Generic answers count", SLOT[0], g1), ("Specific names only (strict)", SLOT[1], s1)])
+        top = _title(fig, "Effect of counting generic answers",
+               "Top-1 accuracy · e.g. 'Skin Cancer' for melanoma counts under generic scoring only", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "04_generic_vs_strict.png", "Effect of counting generic answers (top-1)")
+
+    # 5. body part (10 values)
+    bp = core("body_part", "top1")
+    if bp:
+        order = sorted(bp, key=lambda g: (bp[g][0], bp[g][3]))[::-1]
+        fig, ax = plt.subplots(figsize=(8, 0.42 * len(order) + 1.6))
+        _dotci(ax, order, [("Top-1", SLOT[0], bp)])
+        top = _title(fig, "Top-1 accuracy by body part", "Core labels · body-part labels are AI-derived, not human-verified · 95% CI", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "05_accuracy_by_body_part.png", "Top-1 accuracy by body part (AI-derived labels)")
+
+    # 6. resolution: study bands; below minimum comes from pilot 2
+    rz = core("resolution", "top1")
+    below = pilot2_below_min(a.root)
+    if rz:
+        names = {"near_min": "Exactly minimum (250–300 px)", "adequate": "Adequate (> 300 px)"}
+        gs = [g for g in ("near_min", "adequate") if g in rz]
+        fig, ax = plt.subplots(figsize=(8, 2.7))
+        _dotci(ax, [names[g] for g in gs], [("Top-1", SLOT[0], {names[g]: rz[g] for g in gs})])
+        sub = "Core labels · 95% CI"
+        if below:
+            sub += f" · below minimum (< 250 px): all {below[0]} pilot-2 images were refused, so no accuracy exists"
+        top = _title(fig, "Top-1 accuracy by resolution", sub, partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "06_accuracy_by_resolution.png", "Top-1 accuracy by resolution")
+
+    # 7. outcomes (stacked, share of images sent) by category and skin type
+    kinds = [("ok", "Result returned"), ("rejected_quality", "Quality gate (SUBMIT AGAIN)"),
+             ("possibly_throttled", "Refused: possible throttling"), ("other", "Server rejected / other error")]
+    bucket = lambda o: "ok" if o in SCORED else o if o in ("rejected_quality", "possibly_throttled") else "other"
+    tried = [r for r in once if r["outcome"] != "not_run"]
+    rows_ = [(c, [r for r in tried if r["test_model_category"] == c]) for c in CAT_ORDER] + \
+            [(f"Skin type {f}", [r for r in tried if r["fitzpatrick_group"] == f]) for f in FITZ]
+    rows_ = [(n, rs) for n, rs in rows_ if rs]
+    if rows_:
+        fig, ax = plt.subplots(figsize=(9, 0.5 * len(rows_) + 2.2))
+        ys = list(range(len(rows_)))[::-1]
+        for (name, rs), y in zip(rows_, ys):
+            left = 0
+            for (k, lab), col in zip(kinds, SLOT):
+                share = sum(bucket(r["outcome"]) == k for r in rs) / len(rs)
+                if share > 0:
+                    ax.barh(y, share, left=left, color=col, height=0.62, edgecolor=SURFACE, linewidth=2, label=lab)
+                    if share >= 0.06:
+                        ax.text(left + share / 2, y, f"{share:.0%}", ha="center", va="center", fontsize=8, color=INK)
+                left += share
+        ax.set_yticks(ys); ax.set_yticklabels([f"{n}  (n={len(rs)})" for n, rs in rows_]); ax.tick_params(axis="y", length=0)
+        ax.set_xlim(0, 1); ax.grid(False)
+        ax.xaxis.set_major_formatter(mt.PercentFormatter(1.0, decimals=0)); ax.set_xlabel("share of images sent")
+        _legend(ax, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8.5)
+        top = _title(fig, "What happened to each upload", "Core labels · rejections and refusals are not counted in accuracy", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "07_outcomes.png", "Outcome of each upload by category and skin type")
+
+    # 8. malignant / benign / non-neoplastic confusion matrix (top answer)
+    name_part = collections.defaultdict(collections.Counter)
+    for r in read(P("label_map.csv")):
+        names = [x for x in re.split(r"[|;]", (r.get("modelderm_labels") or "")) if x.strip()] or [r["label"]]
+        for n in names:
+            name_part[norm(n)][r.get("three_partition_label", "")] += 1
+    parts = ["malignant", "benign", "non-neoplastic"]
+    if scored:
+        cols = parts + ["not mapped"]
+        mat = [[0] * len(cols) for _ in parts]
+        for r in scored:
+            if r["three_partition_label"] not in parts:
+                continue
+            c = name_part.get(norm(r.get("pred_1")))
+            pc = c.most_common(1)[0][0] if c else "not mapped"
+            mat[parts.index(r["three_partition_label"])][cols.index(pc if pc in parts else "not mapped")] += 1
+        share = [[v / (sum(row) or 1) for v in row] for row in mat]
+        fig, ax = plt.subplots(figsize=(7.4, 3.8))
+        ax.imshow(share, cmap=ListedColormap(SEQ), vmin=0, vmax=1, aspect="auto")
+        for i, row in enumerate(mat):
+            for j, v in enumerate(row):
+                ax.text(j, i, f"{v}\n{share[i][j]:.0%}", ha="center", va="center", fontsize=9,
+                        color=SURFACE if share[i][j] > 0.55 else INK)
+        ax.set_xticks(range(len(cols))); ax.set_xticklabels(cols); ax.set_yticks(range(len(parts)))
+        ax.set_yticklabels([f"{p}  (n={sum(mat[i])})" for i, p in enumerate(parts)])
+        ax.set_xlabel("ModelDerm's top answer"); ax.set_ylabel("ground truth"); ax.grid(False); ax.tick_params(length=0)
+        for sp_ in ax.spines.values():
+            sp_.set_visible(False)
+        top = _title(fig, "Malignant vs benign vs non-neoplastic",
+               "Core labels · count and row share · 'not mapped' = answer outside the label map", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "08_confusion_partition.png", "Confusion matrix: malignant / benign / non-neoplastic")
+
+    # 9. calibration
+    cal = calibration([dict(r, top1=int(r["top1"])) for r in scored if r.get("score_1") not in (None, "")])
+    pts = [(mc, p, lo, hi, n) for b, n, k, p, lo, hi, mc in cal if n]
+    if pts:
+        fig, ax = plt.subplots(figsize=(5.8, 4.8))
+        ax.plot([0, 1], [0, 1], color=INK2, lw=1, ls=(0, (4, 3)), label="perfectly calibrated")
+        for mc, p, lo, hi, n in pts:
+            ax.plot([mc, mc], [lo, hi], color=SLOT[0], lw=2, alpha=0.55, solid_capstyle="round")
+            ax.text(mc + 0.025, p, f"n={n}", fontsize=8, color=INK2, va="center")
+        ax.plot([q[0] for q in pts], [q[1] for q in pts], "-o", color=SLOT[0], lw=2, ms=8, mec=SURFACE, mew=2, label="ModelDerm")
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_formatter(mt.PercentFormatter(1.0, decimals=0))
+        ax.set_xlabel("ModelDerm's confidence in its top answer"); ax.set_ylabel("share actually correct (top-1)")
+        ax.legend(loc="upper left", fontsize=8.5)
+        top = _title(fig, "Calibration", "Core labels · binned by confidence · 95% CI", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "09_calibration.png", "Calibration of ModelDerm's confidence")
+
+    # 10. per-label accuracy within each category
+    lab = core("label", "top1")
+    labcat = {r["label"]: r["test_model_category"] for r in once}
+    cats = [c for c in CAT_ORDER if any(labcat.get(l) == c for l in lab)]
+    if cats:
+        sizes = [sum(1 for l in lab if labcat.get(l) == c) for c in cats]
+        fig, axes = plt.subplots(len(cats), 1, figsize=(8, 0.38 * sum(sizes) + 1.0 * len(cats) + 1),
+                                 gridspec_kw={"height_ratios": [max(s, 1) for s in sizes]}, sharex=True)
+        axes = axes if len(cats) > 1 else [axes]
+        for ax, c in zip(axes, cats):
+            d = {l: v for l, v in lab.items() if labcat.get(l) == c}
+            _dotci(ax, sorted(d, key=lambda l: (d[l][0], d[l][3]))[::-1], [("Top-1", SLOT[0], d)], xlabel="")
+            ax.set_title(c, loc="left", fontsize=10, fontweight="bold", color=INK)
+        axes[-1].set_xlabel("top-1 accuracy")
+        top = _title(fig, "Top-1 accuracy by diagnosis label", "Core labels · small groups have very wide intervals", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "10_accuracy_by_label.png", "Top-1 accuracy by diagnosis label")
+
+    # 11. model version
+    mv = core("model_version", "top1")
+    if len(mv) > 1:
+        fig, ax = plt.subplots(figsize=(8, 0.5 * len(mv) + 1.6))
+        _dotci(ax, sorted(mv), [("Top-1", SLOT[0], mv)])
+        top = _title(fig, "Top-1 accuracy by ModelDerm model version", "The service assigns a model version to each upload · 95% CI", partial)
+        fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "11_accuracy_by_model_version.png", "Top-1 accuracy by ModelDerm model version")
+
+    # 12. edited-image condition test (step 3b): added once those results exist
+    note = ""
+    if os.path.exists(P("predictions_edits.csv")):
+        note = "Edited-image results exist; their chart will be added with step 3b."
+
+    idx = ["# Charts", ""] + (["**PARTIAL RUN: testing only, do not quote.**", ""] if partial else [])
+    idx += [f"## {cap}\n\n![{cap}]({n})\n" for n, cap in made] + ([note] if note else [])
+    open(os.path.join(cdir, "README.md"), "w", encoding="utf-8").write("\n".join(idx) + "\n")
+    print(f"{len(made)} charts -> {a.out}/charts/  (index: {a.out}/charts/README.md)")
+
+
+# ---------------------------------------------------------------- dashboard (step 9)
+def cmd_dashboard(a):
+    """Self-contained interactive dashboard (<out>/dashboard.html), rebuilt from scored_images.csv each run."""
+    import json, datetime
+    P = lambda *x: os.path.join(a.root, *x)
+    sp = P(a.out, "scored_images.csv")
+    if not os.path.exists(sp):
+        sys.exit(f"{sp} not found: run `score --out {a.out}` first")
+    tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dashboard_template.html")
+    S = read(sp)
+    num = lambda v: int(v) if str(v).strip().isdigit() else None
+    data = [{
+        "id": r["test_id"], "label": r["label"], "cat": r["test_model_category"] or r["category"],
+        "core": r["core"] == "yes", "fitz": r["fitzpatrick_group"], "body": r["body_part"], "res": r["resolution"],
+        "suspect": r["label_suspect"], "dup": bool(r["duplicate_of"]), "conflict": r["skin_type_conflict"] == "1",
+        "outcome": r["outcome"], "t1": r.get("top1") == "1", "t3": r.get("top3") == "1",
+        "s1": r.get("strict_top1") == "1", "s3": r.get("strict_top3") == "1",
+        "rank": num(r.get("hit_rank")), "srank": num(r.get("strict_hit_rank")),
+        "pred1": r.get("pred_1", ""), "score1": float(r["score_1"]) if r.get("score_1") else None,
+        "version": r.get("model_version", ""),
+    } for r in S]
+    not_run = sum(d["outcome"] == "not_run" for d in data)
+    meta = {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "n_images": len(data),
+            "not_run": not_run, "partial": not_run > 0,
+            "versions": sorted({d["version"] for d in data if d["version"]})}
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = open(tpl, encoding="utf-8").read().replace("__DATA__", dump(data)).replace("__META__", dump(meta))
+    out = P(a.out, "dashboard.html")
+    open(out, "w", encoding="utf-8").write(html)
+    print(f"dashboard -> {a.out}/dashboard.html ({len(data)} images{', PARTIAL' if not_run else ''})")
+    if a.json:
+        # data file for the published snapshot: one row per study image, plus the code that made it
+        code = open(os.path.abspath(__file__), encoding="utf-8").read()
+        rows = [{"image": d["id"], "ground_truth": d["label"], "category": d["cat"], "core": int(d["core"]),
+                 "skin_type": d["fitz"], "body_part": d["body"], "resolution": d["res"],
+                 "label_suspect": d["suspect"], "duplicate_copy": int(d["dup"]), "skin_type_conflict": int(d["conflict"]),
+                 "outcome": d["outcome"], "top1": int(d["t1"]), "top3": int(d["t3"]),
+                 "strict_top1": int(d["s1"]), "strict_top3": int(d["s3"]), "rank_correct": d["rank"],
+                 "modelderm_top_answer": d["pred1"], "confidence": d["score1"], "model_version": d["version"]}
+                for d in data]
+        doc = {"rows": rows, "meta": [
+            {"label": "study_analysis.py", "value": code, "type": "code", "lang": "python"},
+            {"label": "Input", "value": f"{a.out}/scored_images.csv (from out/study.csv, predictions_study.csv, label_map.csv, review/annotations.csv)"},
+            {"label": "Generated", "value": meta["generated"]},
+            {"label": "Status", "value": (f"PARTIAL RUN: {not_run} of {len(data)} images not yet run" if not_run else "complete")}]}
+        jp = P(a.out, "dashboard_data.json")
+        open(jp, "w", encoding="utf-8").write(json.dumps(doc, ensure_ascii=False))
+        print(f"snapshot data -> {a.out}/dashboard_data.json")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -438,6 +858,28 @@ def main():
     p.add_argument("--predictions", default="predictions_study.csv")
     p.add_argument("--out", default="reports")
     p.set_defaults(fn=cmd_score)
+    p = sp.add_parser("validate", help="pass/fail rules on the step 6 metrics (step 7)")
+    p.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    p.add_argument("--out", default="reports", help="folder with metrics.csv; validation.md is written here")
+    p.add_argument("--scope", default="core", choices=["core", "supplementary"])
+    p.add_argument("--view", default="all", choices=["all", "clean"])
+    p.add_argument("--metric", default="top3", help="top1, top3, top5, strict_top1, strict_top3, category_top1, ...")
+    p.add_argument("--min-acc", type=float, default=0.5, help="minimum accuracy per skin-type group")
+    p.add_argument("--max-gap", type=float, default=0.15, help="maximum gap between skin-type groups (0.15 = 15 points)")
+    p.add_argument("--min-n", type=int, default=20, help="groups smaller than this are reported, not gated")
+    p.add_argument("--max-missed-malignant", type=float, default=None,
+                   help="optional gate on the share of malignant images with no malignant answer in the top 5")
+    p.set_defaults(fn=cmd_validate)
+    p = sp.add_parser("report", help="PNG charts from the step 6 output (step 8)")
+    p.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    p.add_argument("--out", default="reports", help="folder with metrics.csv; charts go to <out>/charts/")
+    p.add_argument("--dpi", type=int, default=200)
+    p.set_defaults(fn=cmd_report)
+    p = sp.add_parser("dashboard", help="interactive HTML dashboard from the step 6 output (step 9)")
+    p.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    p.add_argument("--out", default="reports", help="folder with scored_images.csv; writes <out>/dashboard.html")
+    p.add_argument("--json", action="store_true", help="also write <out>/dashboard_data.json for the published snapshot")
+    p.set_defaults(fn=cmd_dashboard)
     a = ap.parse_args(); a.fn(a)
 
 

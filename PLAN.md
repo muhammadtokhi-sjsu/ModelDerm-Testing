@@ -18,9 +18,9 @@ This plan moves the project from the pilot (one image per disease) to a **target
 | 4 | Context labels (AI-derived) | Claude | `review/annotations.csv` | done (AI-derived, not human-verified) |
 | 5 | Label map: ModelDerm names to Fitzpatrick labels | Claude | `label_map.csv` | done (AI-derived, not human-verified) |
 | 6 | Scoring with more metrics (Option A) | Claude | `reports/` (scored_images, metrics, consistency, summary.md) | built and tested on partial data; final run after step 3 |
-| 7 | Pass/fail gates (Option C) | Claude | `reports/validation.md` | — |
-| 8 | PNG charts (Option 1) | Claude | `reports/*.png` | — |
-| 9 | Interactive dashboard (Option 3) | Claude | private dashboard link | — |
+| 7 | Pass/fail gates (Option C) | Claude | `reports/validation.md` | built and tested on partial data |
+| 8 | PNG charts (Option 1) | Claude | `reports/charts/*.png` | built and tested on partial data |
+| 9 | Interactive dashboard (Option 3) | Claude | `reports/dashboard.html` + published snapshot | built; snapshot published (partial data) |
 | 10 | Write-up and README update | Team / Claude | README, report | — |
 
 Steps 3 and 4 can run at the same time. Step 4 only needs the images, not ModelDerm's results.
@@ -305,6 +305,14 @@ Extend `modelderm_runner.py validate` to apply rules to any column. Proposed def
 
 **Output:** a PASS/FAIL table in the console and in `reports/validation.md`. It exits with code 1 on failure, so it can be used in CI.
 
+**Status (2026-11-29): built and tested.**
+- Command: `python "Claude outputs/study_analysis.py" validate` (add `--out reports_partial` for test data). It reads the step 6 `metrics.csv` and writes `validation.md` next to it.
+- Exit code 1 if a gated rule fails, so it can run in CI.
+- **Gated rules** (core labels, all-images view, top-3 with generic answers counted): top-3 at least 50% in every skin-type group with at least 20 images, and a gap of at most 15 points between the best and worst skin-type group. The gap row also says whether the confidence intervals overlap, i.e. whether the gap is statistically clear or could be chance.
+- **Report-only rows** ("meets" / "misses"): skin-type gaps within each category, per-category accuracy, groups under 20 images, and missed malignancies. Missed malignancies can be made a gate with `--max-missed-malignant 0.1`.
+- Options: `--metric` (e.g. `strict_top3`), `--view clean`, `--min-acc`, `--max-gap`, `--min-n`.
+- Test run on partial data (159 results): FAIL. III–IV and V–VI fall just below 50% top-3, and the I–II vs V–VI gap is 17 points with overlapping intervals. This is for testing only; the verdict comes from the full run.
+
 ## Step 8: PNG charts (Option 1)
 
 A new `report` command writes `reports/*.png`. Charts include error bars.
@@ -319,9 +327,39 @@ A new `report` command writes `reports/*.png`. Charts include error bars.
 
 Needs `matplotlib` on your PC (`python -m pip install matplotlib`).
 
+**Status (2026-11-29): built and tested.** Command: `python "Claude outputs/study_analysis.py" report [--out reports_partial]`. It reads the step 6 output and writes 11 PNGs plus an index (`charts/README.md`, viewable on GitHub) to `<out>/charts/`. It rebuilds everything from scratch on each run, so it only needs re-running when data changes. Needs `matplotlib` (`python -m pip install matplotlib`; `run_report.ps1` installs it if missing).
+
+| File | Shows |
+|---|---|
+| `01_accuracy_by_category.png` | Top-1 and top-3 by test-model category |
+| `02_accuracy_by_skin_type.png` | Top-1 and top-3 by Fitzpatrick group |
+| `03_category_by_skin_type.png` | Skin types compared within each category (small multiples) |
+| `04_generic_vs_strict.png` | Effect of counting generic answers |
+| `05_accuracy_by_body_part.png` | 10 body-part values (AI-derived) |
+| `06_accuracy_by_resolution.png` | Exactly minimum vs adequate; below minimum noted from pilot 2 |
+| `07_outcomes.png` | Results, quality-gate rejections and throttling refusals by group |
+| `08_confusion_partition.png` | Malignant / benign / non-neoplastic confusion matrix |
+| `09_calibration.png` | Confidence vs actual accuracy |
+| `10_accuracy_by_label.png` | Every core diagnosis label, by category |
+| `11_accuracy_by_model_version.png` | Accuracy per ModelDerm model version |
+
+Every chart shows 95% intervals and n, and is stamped **PARTIAL RUN** in red while images are missing. Colours come from the validated reference palette, with visible value labels on every mark. The step 3b chart is added when that data exists.
+
+**One command for steps 6–8:** `powershell -ExecutionPolicy Bypass -File .\run_report.ps1` (add `-Out reports_partial` while the run is incomplete). It runs score, validate and report in order and prints the verdict.
+
 ## Step 9: Interactive dashboard (Option 3)
 
 A private dashboard with filters for category, skin type, body part, resolution and review status. Charts and a per-image table (prediction, ground truth, hit/miss, confidence) update together. It includes **no images**, to respect the licence. The per-image table refers to test IDs, which you can look up in `evidence3/` locally. You can share it with your instructor or team when ready. It's refreshed after each run.
+
+**Status (2026-11-29): built (Option C: local working copy plus published snapshot).**
+- **Working copy, refreshed automatically:** `python "Claude outputs/study_analysis.py" dashboard [--out reports_partial]` writes `<out>/dashboard.html`, a single self-contained file (template: `Claude outputs/dashboard_template.html`). `run_report.ps1` runs it as step 4/4, so it is rebuilt with every analysis run.
+  - Filters: labels (core / supplementary / all), scoring (generic / strict), label quality, category, skin type, body part, resolution.
+  - Content: headline tiles; accuracy by category, skin type, category × skin type and body part with hover details; outcomes; a sortable per-image table. Light and dark mode.
+  - Open it locally after `git pull`; GitHub shows HTML files as code.
+- **Published snapshot** ("ModelDerm × Fitzpatrick17k study snapshot", private until shared): made from the Data artifact type. It shows the core results only (headline figures, the four accuracy charts, outcomes, the image table), and every figure links back to the attached data file. The data comes from `python "Claude outputs/study_analysis.py" dashboard --out <out> --json`, which writes `dashboard_data.json` including the code that produced it.
+  - Current snapshot: partial run (159 results), marked as such on the page.
+  - To refresh it: rerun the analysis, then ask Claude to upload the new `dashboard_data.json` to the snapshot.
+  - Anyone the snapshot is shared with can read the whole attached data file: diagnosis labels and ModelDerm's answers per image, no images or personal data.
 
 ## Step 10: Write-up
 
