@@ -374,7 +374,7 @@ Run this **after** step 3b, so the step 3b tables, charts 12–16 and the dashbo
 python "Claude outputs\study_analysis.py" dashboard --json
 ```
 
-This writes `reports\dashboard_data.json`, including the code that produced it. Ask Claude to upload it to the snapshot artifact. Anyone the snapshot is shared with can read the attached data file: labels and ModelDerm's answers per image, with no images or personal data.
+This writes `reports\dashboard_data.json` (main study) and, once step 3b has results, `reports\dashboard_edits_data.json` (edited images, with the changes vs the unchanged copy), each including the code that produced it. Ask Claude to upload them to the snapshot artifact. The current snapshot of the complete run is *ModelDerm × Fitzpatrick17k study results*. Anyone the snapshot is shared with can read the attached data file: labels and ModelDerm's answers per image, with no images or personal data.
 
 ---
 

@@ -1238,6 +1238,40 @@ def cmd_dashboard(a):
         jp = P(a.out, "dashboard_data.json")
         open(jp, "w", encoding="utf-8").write(json.dumps(doc, ensure_ascii=False))
         print(f"snapshot data -> {a.out}/dashboard_data.json")
+        ep = P(a.out, "edits_scored.csv")
+        if os.path.exists(ep):
+            # step 3b data file for the snapshot: one row per edited upload, with the paired changes vs the unchanged copy
+            fl = lambda v: float(v) if v not in ("", None) else None
+            it = lambda v: int(float(v)) if v not in ("", None) else None
+            base = {r["test_id"]: r for r in S}
+            erows = []
+            for r in read(ep):
+                b = base.get(r["base_test_id"], {})
+                erows.append({
+                    "image": r["test_id"], "base_image": r["base_test_id"], "edit": r["edit"],
+                    "condition": EDIT_NAMES.get(r["edit"], r["edit"]), "category": r["test_model_category"],
+                    "skin_type": r["fitzpatrick_group"], "body_part": b.get("body_part") or r.get("body_part", ""),
+                    "outcome": r["outcome"], "correct_top1": it(r.get("correct_top1")), "correct_top3": it(r.get("correct_top3")),
+                    "rank_correct": it(r.get("hit_rank")), "confidence_correct": fl(r.get("correct_conf")),
+                    "base_top1": it(r.get("base_top1")), "base_top3": it(r.get("base_top3")),
+                    "change_top1_vs_unchanged": it(r.get("d_top1_vs_unchanged")),
+                    "change_top3_vs_unchanged": it(r.get("d_top3_vs_unchanged")),
+                    "change_rank_vs_unchanged": it(r.get("d_rank_vs_unchanged")),
+                    "change_confidence_vs_unchanged": fl(r.get("d_conf_vs_unchanged")),
+                    "modelderm_top_answer": r.get("pred_1", ""), "model_version": r.get("model_version", ""),
+                    "same_version_as_base": it(r.get("same_version_as_base"))})
+            nr = sum(e["outcome"] == "not_run" for e in erows)
+            edoc = {"rows": erows, "meta": [
+                {"label": "study_analysis.py", "value": code, "type": "code", "lang": "python"},
+                {"label": "Input", "value": f"{a.out}/edits_scored.csv (from out/edits.csv, predictions_edits.csv, label_map.csv) "
+                                            f"and {a.out}/scored_images.csv for body part"},
+                {"label": "Rules", "value": "correct_* count a quality-gate refusal as a miss; change_* = edited copy minus the "
+                                            "unchanged copy of the same photo (same session); rank 6 = not in the top 5 or refused; "
+                                            "confidence = score given to the correct answer (0 if not listed)"},
+                {"label": "Generated", "value": meta["generated"]},
+                {"label": "Status", "value": (f"PARTIAL: {nr} of {len(erows)} edited images not yet run" if nr else "complete")}]}
+            open(P(a.out, "dashboard_edits_data.json"), "w", encoding="utf-8").write(json.dumps(edoc, ensure_ascii=False))
+            print(f"snapshot data -> {a.out}/dashboard_edits_data.json")
 
 
 def main():
