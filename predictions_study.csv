@@ -179,3 +179,155 @@ T00171,error: SiteError: site alert: An error occurred during processing. Please
 T00172,ok,39.1,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Folliculitis,0.62,Acne,0.08,Contact dermatitis,0.05,Grover disease,0.03,Confluent reticulated papillomatosis,0.02
 T00173,error: SiteError: site alert: An error occurred during processing. Please try again. : ERROR_INVALID_CONTENTS,38.0,,,,,,,,,,,,,
 T00174,ok,4.7,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Acne,0.40,Folliculitis,0.34,Prurigo nodularis,0.06,Nummular eczema,0.05,Dermatofibroma,0.03
+T00175,ok,6.0,DERMATOLOGIST,Low Score - 4,v.20250622,Lentigo,0.59,Melanocytic nevus,0.30,Dysplastic nevus,0.05,Malignant melanoma,0.04,Irritated lentigo or seborrheic keratosis,0.00
+T00176,ok,4.9,DERMATOLOGIST,Low Score - 3,v.20250622,Rosacea,0.86,Photosensitive dermatitis,0.12,Acne,0.01,Tinea faciei,0.00,Seborrheic dermatitis,0.00
+T00177,ok,4.9,DERMATOLOGIST,Low Score - 3,v.20250523,Palmoplantar pustulosis,0.61,Pustular psoriasis,0.21,Pompholyx,0.18,Tinea pedis,0.00,Nonspecific (Normal) Nonspecific (normal),0.00
+T00178,ok,5.4,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Prurigo nodularis,0.77,Papular urticaria,0.12,Insect bite,0.01,Folliculitis,0.01,Viral exanthem,0.01
+T00179,rejected_quality,6.2,,,,,,,,,,,,,
+T00180,ok,4.9,DERMATOLOGIST,Low Score - 4,v.20250622,Perioral dermatitis,0.74,Contact dermatitis,0.13,Photosensitive dermatitis,0.06,Systemic contact dermatitis,0.02,Rosacea,0.01
+T00181,ok,5.4,DERMATOLOGIST,Low Score - 3,v.20250626,Tinea corporis,0.39,Lupus erythematosus,0.33,Erythema annulare centrifugum,0.18,Bullous pemphigoid,0.07,Tinea faciei,0.01
+T00182,ok,4.9,DERMATOLOGIST,Low Score - 3,v.20250624,Scabies,0.82,Wart,0.04,Pustular psoriasis,0.03,Bullous pemphigoid,0.02,Exfoliative dermatitis,0.02
+T00183,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250626,Seborrheic dermatitis,0.99,Rosacea,0.00,Acne,0.00,Photosensitive dermatitis,0.00,Lupus erythematosus,0.00
+T00184,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Seborrheic dermatitis,0.89,Photosensitive dermatitis,0.05,Rosacea,0.02,Tinea faciei,0.01,Contact dermatitis,0.01
+T00185,ok,5.4,GENERAL PHYSICIAN,Low Score - 4,v.20250626,Abscess,0.23,Herpetic whitlow,0.10,Insect bite,0.08,Bullous pemphigoid,0.07,Mucous cyst,0.05
+T00186,ok,5.0,DERMATOLOGIST,Low Score - 2,v.20250626,Irritated lentigo or seborrheic keratosis,0.92,Seborrheic keratosis,0.03,Eccrine hidrocystoma,0.02,Verruca plana,0.01,Skin tag,0.00
+T00187,ok,5.0,GENERAL PHYSICIAN,Low Score - 2,v.20250523,Pityriasis lichenoides et varioliformis acuta,0.26,Wart,0.13,Guttate psoriasis,0.12,Pityriasis lichenoides chronica,0.11,Dermatofibroma,0.07
+T00188,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Lichen simplex chronicus,0.95,Dermatofibroma,0.01,Panniculitis,0.01,Kaposi sarcoma,0.01,Prurigo nodularis,0.00
+T00189,ok,5.5,GENERAL PHYSICIAN,Low Score - 2,v.20250622,Urticaria,0.54,Erythema annulare centrifugum,0.19,Morphea,0.05,Nevus depigmentosus,0.03,Fifth disease,0.02
+T00190,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Angioedema,0.90,Nonspecific (Normal) Nonspecific (normal),0.05,Pityriasis alba,0.00,Exfoliative dermatitis,0.00,Contact dermatitis,0.00
+T00191,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Staphylococcal scalded skin syndrome,0.23,Pityriasis alba,0.15,Nonspecific (Normal) Nonspecific (normal),0.15,Nevus depigmentosus,0.14,Acanthosis nigricans,0.04
+T00192,ok,5.9,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Postinflammatory hyperpigmentation,0.33,Amyloidosis,0.13,Drug eruption,0.10,Lichen planus,0.09,Folliculitis,0.06
+T00193,ok,5.0,DERMATOLOGIST,Very High Score - 10,v.20250624,Skin Cancer,0.71,Basal cell carcinoma,0.88,Hemangioma,0.02,Telangiectasia,0.02,Actinic keratosis,0.01
+T00194,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Acne,0.87,Folliculitis,0.07,Inflammed cyst,0.02,Hidradenitis suppurativa,0.02,Papular urticaria,0.00
+T00195,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Seborrheic dermatitis,0.31,Rosacea,0.16,Photosensitive dermatitis,0.12,Contact dermatitis,0.06,Herpes zoster,0.05
+T00196,ok,5.0,DERMATOLOGIST,Very High Score - 5,v.20250523,Skin Cancer,0.72,Basal cell carcinoma,0.62,Malignant melanoma,0.28,Seborrheic keratosis,0.04,Lentigo,0.03
+T00197,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250622,Urticaria pigmentosa,0.45,Pityriasis lichenoides chronica,0.30,Scabies,0.08,Nonspecific (Normal) Nonspecific (normal),0.04,Pityriasis rosea,0.02
+T00198,ok,4.9,DERMATOLOGIST,Very High Score - 5,v.20250624,Skin Cancer,0.68,Squamous cell carcinoma,0.71,Malignant melanoma,0.15,Pyogenic granuloma,0.07,Ulcer,0.06
+T00199,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Prurigo nodularis,0.27,Photosensitive dermatitis,0.14,Monkey Pox,0.13,Porokeratosis,0.06,Wart,0.06
+T00200,rejected_quality,5.4,,,,,,,,,,,,,
+T00201,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Chronic eczema,0.39,Keratoderma,0.07,Epidermal nevus,0.06,Angiokeratoma,0.05,Verruca plana,0.04
+T00202,ok,5.0,GENERAL PHYSICIAN,Low Score - 2,v.20250626,Nonspecific (Normal) Nonspecific (normal),0.29,Lichen nitidus,0.17,Confluent reticulated papillomatosis,0.13,Acanthosis nigricans,0.09,Cafe au lait macule,0.04
+T00203,ok,5.0,DERMATOLOGIST,Low Score - 4,v.20250626,Rosacea,0.48,Inflammed cyst,0.14,Telangiectasia,0.14,Sebaceous hyperplasia,0.05,Depressed scar,0.03
+T00204,ok,5.4,DERMATOLOGIST,Low Score - 2,v.20250523,Wart,0.60,Periungual fibroma,0.16,Ingrown nail,0.13,Onychomysosis,0.04,Paronychia,0.03
+T00205,ok,5.0,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Seborrheic dermatitis,0.55,Nonspecific (Normal) Nonspecific (normal),0.11,Photosensitive dermatitis,0.05,Portwine stain,0.03,Tinea faciei,0.03
+T00206,ok,5.4,DERMATOLOGIST,Medium Score - 6,v.20250624,Melanocytic nevus,0.43,Dysplastic nevus,0.36,Congenital nevus,0.13,Malignant melanoma,0.06,Irritated lentigo or seborrheic keratosis,0.00
+T00207,ok,5.5,DERMATOLOGIST,Low Score - 3,v.20250624,Nail dystrophy,1.00,Onychomysosis,0.00,Lichen planus,0.00,Psoriasis,0.00,Contact dermatitis,0.00
+T00208,ok,5.9,DERMATOLOGIST,Low Score - 3,v.20250626,Rosacea,0.97,Angiofibroma,0.02,Acne,0.00,Hemangioma,0.00,Neurofibroma,0.00
+T00209,ok,5.5,DERMATOLOGIST,Very High Score - 26,v.20250622,Skin Cancer,0.77,Basal cell carcinoma,0.94,Keloid,0.01,Morphea,0.01,Pyoderma gangrenosum,0.01
+T00210,ok,5.0,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Contact dermatitis,0.15,Folliculitis,0.11,Impetigo,0.07,Insect bite,0.05,Pityriasis rosea,0.05
+T00211,ok,4.9,DERMATOLOGIST,High Score - 4,v.20250622,Skin Cancer,0.20,Basal cell carcinoma,0.26,Lupus erythematosus,0.24,Folliculitis decalvans,0.10,Bullous pemphigoid,0.08
+T00212,ok,4.9,DERMATOLOGIST,Very High Score - 5,v.20250622,Skin Cancer,0.90,Keratoacanthoma,0.89,Squamous cell carcinoma,0.11,Wart,0.00,Inflammed cyst,0.00
+T00213,rejected_quality,5.5,,,,,,,,,,,,,
+T00214,ok,5.4,DERMATOLOGIST,Low Score - 2,v.20250626,Impetigo,0.31,Lupus erythematosus,0.31,Contact dermatitis,0.21,Nummular eczema,0.05,Herpes simplex,0.02
+T00215,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Milia,0.51,Fordyce spot,0.10,Erythema ab igne,0.10,Amyloidosis,0.08,Steatocystoma multiplex,0.03
+T00216,ok,5.4,DERMATOLOGIST,High Score - 9,v.20250622,Skin Cancer,0.41,Malignant melanoma,0.30,Seborrheic keratosis,0.29,Basal cell carcinoma,0.18,Intraepithelial carcinoma (Bowen disease),0.05
+T00217,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Contact dermatitis,0.88,Systemic contact dermatitis,0.02,Photosensitive dermatitis,0.02,Chronic eczema,0.01,Xerotic eczema,0.01
+T00218,rejected_quality,5.5,,,,,,,,,,,,,
+T00219,ok,4.9,DERMATOLOGIST,Very High Score - 13,v.20250523,Skin Cancer,0.75,Malignant melanoma,0.93,Congenital nevus,0.03,Melanocytic nevus,0.02,Seborrheic keratosis,0.02
+T00220,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Nonspecific (Normal) Nonspecific (normal),0.25,Contact dermatitis,0.17,Wart,0.08,Melanocytic nevus,0.06,Atopic dermatitis,0.04
+T00221,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250624,Rosacea,0.93,Acne,0.02,Lupus erythematosus,0.01,Folliculitis,0.01,Contact dermatitis,0.01
+T00222,ok,4.9,DERMATOLOGIST,Low Score - 3,v.20250622,Pompholyx,0.96,Contact dermatitis,0.02,Bullous pemphigoid,0.01,Staphylococcal scalded skin syndrome,0.00,Exfoliative dermatitis,0.00
+T00223,ok,5.0,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Psoriasis,0.19,Amyloidosis,0.17,Lichen simplex chronicus,0.08,Nummular eczema,0.07,Xerotic eczema,0.05
+T00224,ok,5.0,DERMATOLOGIST,Low Score - 4,v.20250622,Halo nevus,0.93,Nevus depigmentosus,0.04,Pityriasis alba,0.01,Cherry Hemangioma,0.00,Vitiligo,0.00
+T00225,ok,5.0,DERMATOLOGIST,Very High Score - 14,v.20250622,Skin Cancer,0.57,Malignant melanoma,0.60,Melanocytic nevus,0.21,Basal cell carcinoma,0.12,Dysplastic nevus,0.04
+T00226,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Abscess,0.46,Panniculitis,0.12,Inflammed cyst,0.12,Prurigo nodularis,0.11,Furuncle,0.09
+T00227,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250622,Vitiligo,0.46,Nevus depigmentosus,0.30,Pityriasis alba,0.19,Morphea,0.01,Tinea versicolor,0.01
+T00228,ok,5.4,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Keloid,0.79,Hypertrophic scar,0.09,Acne,0.05,Acne scar,0.04,Angiofibroma,0.01
+T00229,ok,5.0,DERMATOLOGIST,Low Score - 2,v.20250624,Erythema annulare centrifugum,0.52,Urticaria,0.17,Drug eruption,0.10,Tinea corporis,0.05,Parapsoriasis,0.04
+T00230,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Atopic dermatitis,0.27,Photosensitive dermatitis,0.19,Contact dermatitis,0.11,Drug eruption,0.11,Chronic eczema,0.09
+T00231,ok,4.9,DERMATOLOGIST,Low Score - 3,v.20250624,Porokeratosis,0.72,Dermatofibroma,0.13,Lichen planus,0.03,Insect bite,0.02,Wart,0.02
+T00232,ok,4.9,DERMATOLOGIST,Low Score - 3,v.20250523,Bullous pemphigoid,0.48,Herpes zoster,0.22,Eczema herpeticum,0.10,Tinea corporis,0.03,Tinea cruris,0.02
+T00233,ok,5.0,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Furuncle,0.38,Hidradenitis suppurativa,0.29,Abscess,0.25,Epidermal cyst,0.03,Inflammed cyst,0.02
+T00234,ok,4.9,DERMATOLOGIST,Low Score - 3,v.20250523,Dermatofibroma,0.95,Psoriasis,0.02,Keloid,0.01,Guttate psoriasis,0.01,Porokeratosis,0.00
+T00235,ok,5.0,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Contact dermatitis,0.31,Lichen simplex chronicus,0.15,Folliculitis,0.07,Bullous pemphigoid,0.06,Drug eruption,0.06
+T00236,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250523,Exfoliative dermatitis,0.58,Contact dermatitis,0.21,Pustular psoriasis,0.10,Staphylococcal scalded skin syndrome,0.04,Drug eruption,0.03
+T00237,rejected_quality,5.5,,,,,,,,,,,,,
+T00238,ok,7.4,DERMATOLOGIST,Low Score - 3,v.20250622,Pustular psoriasis,0.87,Psoriasis,0.05,Palmoplantar pustulosis,0.01,Bullous pemphigoid,0.01,Contact dermatitis,0.01
+T00239,ok,4.9,GENERAL PHYSICIAN,Low Score - 4,v.20250626,Acne,0.86,Acne scar,0.12,Folliculitis,0.01,Depressed scar,0.00,Epidermal cyst,0.00
+T00240,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250626,Bullous pemphigoid,0.44,Acne,0.23,Psoriasis,0.15,Guttate psoriasis,0.08,Acne scar,0.01
+T00241,ok,8.0,DERMATOLOGIST,Low Score - 3,v.20250624,Congenital nevus,0.88,Melanocytic nevus,0.04,Orgarnoid nevus,0.02,Photosensitive dermatitis,0.02,Nonspecific (Normal) Nonspecific (normal),0.01
+T00242,rejected_quality,4.9,,,,,,,,,,,,,
+T00243,ok,5.0,DERMATOLOGIST,Very High Score - 6,v.20250622,Skin Cancer,0.74,Malignant melanoma,0.77,Basal cell carcinoma,0.11,Squamous cell carcinoma,0.03,Hematoma,0.01
+T00244,ok,5.9,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Folliculitis,0.44,Verruca plana,0.19,Acanthosis nigricans,0.10,Contact dermatitis,0.04,Amyloidosis,0.02
+T00245,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Seborrheic dermatitis,0.24,Amyloidosis,0.12,Contact dermatitis,0.12,Milia,0.10,Lichen nitidus,0.06
+T00246,ok,4.4,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Photosensitive dermatitis,0.23,Nummular eczema,0.22,Contact dermatitis,0.22,Vasculitis,0.11,Xerotic eczema,0.06
+T00247,ok,5.0,DERMATOLOGIST,Low Score - 4,v.20250624,Rosacea,0.35,Eccrine hidrocystoma,0.15,Contact dermatitis,0.08,Angiofibroma,0.07,Sebaceous hyperplasia,0.07
+T00248,ok,5.0,DERMATOLOGIST,Low Score - 4,v.20250626,Perioral dermatitis,0.53,Seborrheic dermatitis,0.18,Tinea faciei,0.05,Exfoliative dermatitis,0.04,Contact dermatitis,0.03
+T00249,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Wart,0.23,Melanocytic nevus,0.16,Pyogenic granuloma,0.13,Hematoma,0.12,Folliculitis,0.07
+T00250,ok,5.0,DERMATOLOGIST,High Score - 6,v.20250523,Skin Cancer,0.35,Basal cell carcinoma,0.45,Hemangioma,0.15,Keloid,0.11,Pyogenic granuloma,0.09
+T00251,ok,5.0,DERMATOLOGIST,Low Score - 2,v.20250523,Guttate psoriasis,0.41,Pityriasis lichenoides chronica,0.33,Molluscum contagiosum,0.05,Folliculitis,0.04,Cherry Hemangioma,0.04
+T00252,ok,5.0,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Folliculitis,0.42,Papular urticaria,0.12,Pityriasis rosea,0.06,Pityriasis lichenoides et varioliformis acuta,0.06,Scabies,0.06
+T00253,ok,4.9,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Purpura,0.24,Epidermal cyst,0.15,Hemangioma,0.13,Hematoma,0.09,Abscess,0.09
+T00254,ok,4.9,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Chronic eczema,0.39,Lichen simplex chronicus,0.26,Contact dermatitis,0.13,Toxic epidermal necrosis,0.04,Nummular eczema,0.04
+T00255,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Congenital nevus,0.26,Morphea,0.13,Angiokeratoma,0.08,Contact dermatitis,0.07,Skin tag,0.04
+T00256,ok,4.9,DERMATOLOGIST,High Score - 12,v.20250622,Skin Cancer,0.33,Malignant melanoma,0.45,Subungual hematoma,0.25,Hematoma,0.07,Seborrheic keratosis,0.04
+T00257,ok,5.0,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Hidradenitis suppurativa,0.91,Furuncle,0.02,Herpes zoster,0.02,Abscess,0.01,Inflammed cyst,0.01
+T00258,ok,5.5,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Abscess,0.29,Staphylococcal scalded skin syndrome,0.17,Furuncle,0.07,Vascular malformation,0.07,Cellulitis,0.06
+T00259,rejected_quality,5.4,,,,,,,,,,,,,
+T00260,ok,4.9,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Prurigo nodularis,0.52,Nummular eczema,0.17,Psoriasis,0.06,Hemangioma,0.04,Lichen planus,0.04
+T00261,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250622,Vitiligo,0.39,Granuloma annulare,0.23,Porokeratosis,0.17,Scar,0.07,Epidermal nevus,0.03
+T00262,rejected_quality,5.4,,,,,,,,,,,,,
+T00263,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250624,Nail dystrophy,0.50,Contact dermatitis,0.21,Paronychia,0.07,Hand eczema,0.06,Atopic dermatitis,0.03
+T00264,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Acne,0.70,Folliculitis,0.17,Nonspecific (Normal) Nonspecific (normal),0.04,Verruca plana,0.02,Postinflammatory hyperpigmentation,0.01
+T00265,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Epidermal cyst,0.26,Molluscum contagiosum,0.21,Furuncle,0.12,Inflammed cyst,0.07,Melanocytic nevus,0.05
+T00266,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250626,Tinea pedis,0.29,Paronychia,0.11,Nail dystrophy,0.08,Monkey Pox,0.07,Mucous cyst,0.07
+T00267,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Acne,0.78,Rosacea,0.14,Seborrheic dermatitis,0.01,Perioral dermatitis,0.01,Lupus erythematosus,0.01
+T00268,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Keloid,0.23,Hypertrophic scar,0.17,Granuloma annulare,0.15,Contact dermatitis,0.12,Xanthoma,0.09
+T00269,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Acne,0.88,Folliculitis,0.08,Acne scar,0.02,Prurigo pigmentosa,0.00,Depressed scar,0.00
+T00270,ok,10.5,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Contact dermatitis,0.31,Urticaria,0.24,Cellulitis,0.12,Systemic contact dermatitis,0.09,Photosensitive dermatitis,0.08
+T00271,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250626,Acne,0.47,Acne scar,0.32,Depressed scar,0.20,Inflammed cyst,0.01,Hypertrophic scar,0.00
+T00272,ok,5.0,DERMATOLOGIST,Very High Score - 5,v.20250622,Skin Cancer,0.80,Keratoacanthoma,0.85,Squamous cell carcinoma,0.10,Basal cell carcinoma,0.02,Epidermal cyst,0.01
+T00273,ok,5.0,DERMATOLOGIST,Low Score - 4,v.20250626,Congenital nevus,0.53,Dysplastic nevus,0.16,Melanocytic nevus,0.09,Malignant melanoma,0.06,Insect bite,0.02
+T00274,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250624,Pityriasis lichenoides chronica,0.42,Pityriasis lichenoides et varioliformis acuta,0.11,Keratosis pilaris,0.08,Molluscum contagiosum,0.06,Folliculitis,0.04
+T00275,ok,5.0,DERMATOLOGIST,Low Score - 3,v.20250523,Pityriasis alba,0.58,Congenital nevus,0.07,Juvenile xanthogranuloma,0.06,Nevus depigmentosus,0.04,Epidermal nevus,0.02
+T00276,ok,14.0,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Pityriasis lichenoides chronica,0.28,Pityriasis lichenoides et varioliformis acuta,0.15,Wart,0.10,Poroma,0.08,Basal cell carcinoma,0.05
+T00277,ok,5.0,DERMATOLOGIST,Very High Score - 6,v.20250523,Skin Cancer,0.69,Basal cell carcinoma,0.87,Seborrheic keratosis,0.03,Irritated lentigo or seborrheic keratosis,0.02,Actinic keratosis,0.02
+T00278,ok,4.4,DERMATOLOGIST,Medium Score - 4,v.20250624,Actinic keratosis,0.57,Seborrheic dermatitis,0.15,Contact dermatitis,0.05,Toxic epidermal necrosis,0.04,Herpes zoster,0.03
+T00279,ok,4.4,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Hidradenitis suppurativa,0.80,Abscess,0.12,Furuncle,0.02,Drug eruption,0.01,,
+T00280,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Folliculitis,0.90,Furuncle,0.08,Epidermal cyst,0.00,Milia,0.00,Herpes simplex,0.00
+T00281,ok,5.0,GENERAL PHYSICIAN,Low Score - 2,v.20250622,Folliculitis,0.87,Acne,0.08,Pityriasis rosea,0.01,Prurigo nodularis,0.00,Lichen planus,0.00
+T00282,ok,4.9,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Furuncle,0.39,Abscess,0.33,Hidradenitis suppurativa,0.23,Inflammed cyst,0.02,Epidermal cyst,0.01
+T00283,ok,5.4,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Paronychia,0.89,Herpetic whitlow,0.03,Periungual fibroma,0.03,Nail dystrophy,0.02,Mucous cyst,0.01
+T00284,ok,5.4,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Scabies,0.24,Hand eczema,0.17,Pompholyx,0.15,Photosensitive dermatitis,0.11,Contact dermatitis,0.06
+T00285,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250624,Herpes zoster,0.49,Herpes simplex,0.26,Contact dermatitis,0.20,,,,
+T00286,ok,5.0,GENERAL PHYSICIAN,Low Score - 4,v.20250523,Nummular eczema,0.45,Tinea corporis,0.23,Drug eruption,0.15,Contact dermatitis,0.06,Lichen simplex chronicus,0.03
+T00287,ok,4.4,DERMATOLOGIST,Medium Score - 6,v.20250523,Psoriasis,0.20,Intraepithelial carcinoma (Bowen disease),0.10,Keratoderma,0.10,Paronychia,0.08,Contact dermatitis,0.08
+T00288,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Prurigo nodularis,0.94,Nummular eczema,0.02,Psoriasis,0.01,Guttate psoriasis,0.01,Lichen planus,0.01
+T00289,ok,5.4,DERMATOLOGIST,Low Score - 3,v.20250624,Scabies,0.45,Contact dermatitis,0.28,Pompholyx,0.08,Hand eczema,0.06,Palmoplantar pustulosis,0.05
+T00290,ok,5.4,DERMATOLOGIST,Low Score - 3,v.20250523,Nail dystrophy,0.34,Nonspecific (Normal) Normal nail,0.21,Paronychia,0.19,Melanonychia,0.12,Nonspecific (Normal) Nonspecific (normal),0.03
+T00291,ok,5.4,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Onychomysosis,0.16,Wart,0.13,Paronychia,0.11,Ingrown nail,0.10,Cutaneous horn,0.09
+T00292,ok,8.5,GENERAL PHYSICIAN,Low Score - 4,v.20250622,Tinea faciei,0.33,Lichen nitidus,0.14,Folliculitis,0.09,Milia,0.08,Pustular psoriasis,0.05
+T00293,ok,4.9,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Varicella,0.71,Acne,0.10,Folliculitis,0.09,Molluscum contagiosum,0.06,Papular urticaria,0.03
+T00294,ok,5.5,DERMATOLOGIST,Very High Score - 14,v.20250622,Skin Cancer,0.66,Basal cell carcinoma,0.83,Melanocytic nevus,0.08,Cyst,0.02,Pyogenic granuloma,0.02
+T00295,ok,10.5,DERMATOLOGIST,Low Score - 4,v.20250622,Perioral dermatitis,0.68,Rosacea,0.18,Folliculitis,0.03,Contact dermatitis,0.02,Acne,0.02
+T00296,ok,5.4,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Lichen simplex chronicus,0.36,Fordyce spot,0.15,Tinea cruris,0.10,Angiokeratoma,0.08,Amyloidosis,0.08
+T00297,ok,4.9,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Angioedema,0.39,Nonspecific (Normal) Nonspecific (normal),0.23,Perioral dermatitis,0.10,Fordyce spot,0.08,Cheilitis,0.07
+T00298,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250626,Contact dermatitis,0.47,Psoriasis,0.22,Lichen simplex chronicus,0.08,Chronic eczema,0.08,Tinea pedis,0.04
+T00299,ok,9.5,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Atopic dermatitis,0.45,Xerotic eczema,0.14,Contact dermatitis,0.12,Chronic eczema,0.11,Exfoliative dermatitis,0.04
+T00300,ok,4.9,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Folliculitis,0.79,Amyloidosis,0.11,Lichen simplex chronicus,0.03,Photosensitive dermatitis,0.01,Wart,0.01
+T00301,ok,7.0,DERMATOLOGIST,Low Score - 3,v.20250523,Folliculitis,0.34,Impetigo,0.31,Acne,0.17,Varicella,0.10,Seborrheic dermatitis,0.01
+T00302,ok,4.4,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Folliculitis,0.74,Amyloidosis,0.15,Wart,0.03,Becker nevus,0.02,Acne,0.01
+T00303,ok,4.0,GENERAL PHYSICIAN,Low Score - 4,v.20250523,Urticaria,0.31,Insect bite,0.16,Erythema annulare centrifugum,0.14,Contact dermatitis,0.06,Erythema nodosum,0.05
+T00304,ok,5.4,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Tinea corporis,0.83,Lichen planus,0.06,Porokeratosis,0.03,Erythema annulare centrifugum,0.02,Psoriasis,0.01
+T00305,ok,4.0,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Seborrheic dermatitis,0.45,Psoriasis,0.12,Morphea,0.09,Amyloidosis,0.08,Exfoliative dermatitis,0.06
+T00306,ok,3.9,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Paronychia,0.94,Herpetic whitlow,0.03,Mucous cyst,0.01,,,,
+T00307,ok,5.0,DERMATOLOGIST,Medium Score - 4,v.20250626,Melanocytic nevus,0.42,Wart,0.18,Malignant melanoma,0.15,Dysplastic nevus,0.10,Pyogenic granuloma,0.07
+T00308,rejected_quality,5.4,,,,,,,,,,,,,
+T00309,rejected_quality,4.9,,,,,,,,,,,,,
+T00310,ok,4.0,GENERAL PHYSICIAN,Low Score - 4,v.20250523,Hidradenitis suppurativa,0.98,Intertrigo,0.01,Acanthosis nigricans,0.00,,,,
+T00311,rejected_quality,5.4,,,,,,,,,,,,,
+T00312,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250622,Herpetic whitlow,0.54,Tinea pedis,0.10,Pyogenic granuloma,0.08,Periungual fibroma,0.05,Herpes simplex,0.04
+T00313,ok,4.4,DERMATOLOGIST,Low Score - 3,v.20250523,Dermatofibroma,1.00,Prurigo nodularis,0.00,Keratoacanthoma,0.00,,,,
+T00314,ok,4.9,DERMATOLOGIST,Low Score - 4,v.20250523,Wart,0.31,Epidermal cyst,0.28,Furuncle,0.08,Callus,0.07,Abscess,0.05
+T00315,rejected_quality,4.4,,,,,,,,,,,,,
+T00316,ok,20.1,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Prurigo nodularis,0.69,Nummular eczema,0.10,Lichen simplex chronicus,0.07,Livedoid vasculitis,0.07,Psoriasis,0.02
+T00317,error: SiteError: site alert: An error occurred during processing. Please try again. : ERROR_INVALID_CONTENTS,36.3,,,,,,,,,,,,,
+T00318,ok,29.3,DERMATOLOGIST,Low Score - 3,v.20250624,Acne,0.42,Acne scar,0.31,Poikiloderma,0.04,Depressed scar,0.03,Actinic keratosis,0.03
+T00319,ok,31.3,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Contact dermatitis,0.26,Xerotic eczema,0.18,Drug eruption,0.12,Postinflammatory hyperpigmentation,0.11,Lichen simplex chronicus,0.05
+T00320,ok,5.5,GENERAL PHYSICIAN,Low Score - 3,v.20250523,Lymphangioma,0.15,Herpes zoster,0.13,Contact dermatitis,0.11,Varicella,0.08,Eczema herpeticum,0.08
+T00321,ok,5.0,GENERAL PHYSICIAN,Low Score - 2,v.20250523,Becker nevus,0.22,Seborrheic dermatitis,0.21,Androgenic alopecia,0.21,Congenital nevus,0.07,Exfoliative dermatitis,0.03
+T00322,ok,34.4,DERMATOLOGIST,Low Score - 4,v.20250523,Dermatofibroma,0.67,Pyogenic granuloma,0.19,Malignant melanoma,0.06,Wart,0.03,Melanocytic nevus,0.01
+T00323,ok,43.8,DERMATOLOGIST,Low Score - 4,v.20250523,Bullous pemphigoid,0.46,Impetigo,0.27,Eczema herpeticum,0.08,Atopic dermatitis,0.04,Toxic epidermal necrosis,0.03
+T00324,ok,11.1,DERMATOLOGIST,Medium Score - 4,v.20250624,Folliculitis,0.20,Herpes simplex,0.14,Kaposi sarcoma,0.11,Prurigo nodularis,0.08,Pityriasis lichenoides chronica,0.07
+T00325,ok,26.8,GENERAL PHYSICIAN,Low Score - 4,v.20250624,Pityriasis lichenoides chronica,0.29,Postinflammatory hyperpigmentation,0.12,Folliculitis,0.12,Prurigo nodularis,0.07,Bullous pemphigoid,0.05
+T00326,error: SiteError: site alert: An error occurred during processing. Please try again. : ERROR_INVALID_CONTENTS,22.1,,,,,,,,,,,,,
