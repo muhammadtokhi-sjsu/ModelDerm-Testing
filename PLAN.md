@@ -14,7 +14,7 @@ This plan moves the project from the pilot (one image per disease) to a **target
 | 1 | Map the 114 labels to the 4 categories | Claude drafts, team reviews | `out/categories.csv` | done |
 | 2 | Re-sample the study set from the manifest | Claude builds, you download | `out/study.csv`, `upload3/` | done |
 | 3 | Run ModelDerm on the study set | You (runs on your PC) | `predictions_study.csv`, `predictions_study_attempts.csv`, `evidence3/` | **paused: ModelDerm throttling** (159 of 516 done; see below) |
-| 3b | Edited-image condition test (blur, lighting, framing) | Claude builds, you run | `upload_edits/`, `predictions_edits.csv` | ~70 min unattended |
+| 3b | Edited-image condition test (blur, lighting, framing) | Claude builds, you run | `upload_edits/`, `predictions_edits.csv` | scripts built (branch `step3b-edits`); uploads wait for the main run |
 | 4 | Context labels (AI-derived) | Claude | `review/annotations.csv` | done (AI-derived, not human-verified) |
 | 5 | Label map: ModelDerm names to Fitzpatrick labels | Claude | `label_map.csv` | done (AI-derived, not human-verified) |
 | 6 | Scoring with more metrics (Option A) | Claude | `reports/` (scored_images, metrics, consistency, summary.md) | built and tested on partial data; final run after step 3 |
@@ -205,6 +205,30 @@ The test model lists image conditions (blurry, slight blur, dark, overexposed, l
 
 Limits: only 40 base images (10 per category), and the edits are synthetic. They show how *sensitive* the model is to each condition, not how often the condition occurs in real use. Blur strength may need one quick calibration so that "slight blur" sits near ModelDerm's quality gate.
 
+**Status (2026-11-29): scripts built and tested on the `step3b-edits` branch; uploads wait for the main run.**
+
+- **Generator:** `python "Claude outputs/f17k_testset.py" edits --scored reports/scored_images.csv --with-original`
+  - Picks up to 10 bases per core category from images ModelDerm got right (top answer correct), round-robin across skin types. It skips copies, suspect labels, collages, distant shots and "unclear" close-ups.
+  - Where a category has too few, it fills with bases whose correct answer was in the top 3 (`base_criterion = top3_correct`). If still short, it says so rather than padding.
+  - Writes `out/edits.csv` (base, edit, parameters, base result) and `upload_edits/E00001.jpg` … (shuffled order, neutral IDs, no metadata).
+  - Run it **after the main run**, on the final `reports/scored_images.csv`, so it has the most bases to choose from. On the 159 partial results only 33 bases qualify: Infections 5, Inflammatory 8, Acne 10, Tumors 10.
+- **Edits** (strength scales with image size; checked visually; every edited image stays ≥ 263 px short side):
+
+  | Edit | How |
+  |---|---|
+  | `slight_blur` | Gaussian blur, radius 0.6% of the short side (subtle) |
+  | `blurry` | Gaussian blur, radius 2.5% of the short side |
+  | `dark` | brightness × 0.35 |
+  | `overexposed` | brightness × 1.9, contrast × 0.85 (highlights clip) |
+  | `cut_off` | keep the left (or top) 55% so the image centre, where atlas lesions sit, lands on the edge; rescaled to the original short side |
+  | `original_repeat` | with `--with-original`: an unchanged copy, uploaded in the same session as the edits |
+
+- **Recommended: `--with-original`.** ModelDerm serves several model versions per upload, and the base results come from an earlier session. The unchanged copy gives a same-session baseline and shows how much answers vary with no change at all. It costs 1 upload per base: 6 × 40 = 240 uploads, about 4 h at `--delay 60`, so run it over 3 sessions with `--limit 80`.
+- **Upload:** `python modelderm_runner.py run out\edits.csv upload_edits predictions_edits.csv --evidence evidence_edits --delay 60 --limit 80`. Same rules as the main run: one person at a time, after the main run, check that T00157 works first.
+- **Analysis:** `score` picks up `out/edits.csv` + `predictions_edits.csv` automatically (options `--edits-csv`, `--edits-predictions`). It adds a step 3b section to `summary.md` (per condition: quality-gate rate, still correct top-1 for top-1 bases, still in top 3, mean rank change, mean confidence change, same-model-version share). It writes `edits_scored.csv` and `edits_metrics.csv` (also by category and by skin type), and `report` draws `12_edited_image_test.png`. `run_report.ps1` needs no change.
+- **Tested** with simulated results in a scratch folder (nothing uploaded).
+- **Limits:** only 10 bases per category (fewer for Infections); synthetic edits measure sensitivity, not real-world frequency; `cut_off` can't remove a lesion that fills the frame (e.g. generalized rashes), and its rescaling adds slight softness.
+
 ## Step 4: Context labels (draft-and-check)
 
 Most fields are filled automatically. Only body part and quality exceptions need someone to look at the image.
@@ -378,7 +402,8 @@ A private dashboard with filters for category, skin type, body part, resolution 
 | `out/categories.csv` | label → category, owner, core flag, test-model category |
 | `predictions_study_attempts.csv` | every upload attempt with timestamps and outcome (from the next restart) |
 | `upload3_reencoded/`, `out/retry_reencoded.csv` | re-saved copies of server-rejected images for the retry check |
-| `out/edits.csv`, `upload_edits/`, `predictions_edits.csv`, `evidence_edits/` | edited-image condition test (step 3b) |
+| `out/edits.csv`, `upload_edits/`, `predictions_edits.csv`, `evidence_edits/` | edited-image condition test (step 3b; created after the main run) |
+| `reports*/edits_scored.csv`, `edits_metrics.csv`, `charts/12_edited_image_test.png` | step 3b results |
 | `out/study.csv` | study test set with ground truth |
 | `upload3/`, `evidence3/` | study uploads and evidence (git-ignored) |
 | `predictions_study.csv`, `predictions_study_scored.csv` | raw and scored results |

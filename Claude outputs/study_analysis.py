@@ -377,6 +377,100 @@ def summary_md(M, scored, cons, cal_core, below, notes):
     return "\n".join(L) + "\n"
 
 
+# ---------------------------------------------------------------- edited-image condition test (step 3b)
+EDIT_ORDER = ["original_repeat", "slight_blur", "blurry", "dark", "overexposed", "cut_off"]
+EDIT_NAMES = {"original_repeat": "Unchanged copy", "slight_blur": "Slight blur", "blurry": "Blurry", "dark": "Dark",
+              "overexposed": "Overexposed", "cut_off": "Lesion cut off at edge"}
+
+
+def edits_analysis(root, edits_csv, edits_pred, spec, gen):
+    """Score the edited copies against their base image. Returns (rows, metric rows, markdown) or None."""
+    if not (os.path.exists(edits_csv) and os.path.exists(edits_pred)):
+        return None
+    E = read(edits_csv)
+    preds = read(edits_pred)
+    att = os.path.splitext(edits_pred)[0] + "_attempts.csv"
+    outcomes, final = outcome_labels(preds, read(att) if os.path.exists(att) else [], set())
+    rows = []
+    for e in E:
+        o = outcomes.get(e["test_id"], "not_run")
+        r = {"test_id": e["test_id"], "base_test_id": e["base_test_id"], "edit": e["edit"], "label": e["label"],
+             "test_model_category": e["test_model_category"], "fitzpatrick_group": e["fitzpatrick_group"],
+             "base_criterion": e["base_criterion"], "base_hit_rank": e["base_hit_rank"], "base_score_1": e["base_score_1"],
+             "base_model_version": e["base_model_version"], "outcome": o}
+        p = final.get(e["test_id"])
+        if p:
+            preds_ = [norm(p.get(f"pred_{i}")) for i in range(1, 6) if p.get(f"pred_{i}")]
+            g = gen.get(norm(e["label"]), {norm(e["label"])})
+            hit = next((i + 1 for i, x in enumerate(preds_) if x in g), None)
+            br = int(e["base_hit_rank"]) if str(e["base_hit_rank"]).isdigit() else None
+            r.update(pred_1=p.get("pred_1", ""), score_1=p.get("score_1", ""), model_version=p.get("model_version", ""),
+                     hit_rank=hit or "", top1=int(hit == 1), top3=int(bool(hit and hit <= 3)),
+                     rank_change=((hit or 6) - br) if br else "",
+                     score_change=(round(float(p["score_1"]) - float(e["base_score_1"]), 3)
+                                   if p.get("score_1") and e.get("base_score_1") else ""),
+                     same_version_as_base=int(p.get("model_version", "") == e["base_model_version"]))
+        rows.append(r)
+
+    M = []
+    def add(group, sub, rs):
+        tried = [r for r in rs if r["outcome"] != "not_run"]
+        sc = [r for r in tried if r["outcome"] in SCORED]
+        t1 = [r for r in sc if r["base_criterion"] == "top1_correct"]
+        for name, k, n in (("still_top1", sum(r["top1"] for r in t1), len(t1)),
+                           ("still_top3", sum(r["top3"] for r in sc), len(sc)),
+                           ("rate_rejected_quality", sum(r["outcome"] == "rejected_quality" for r in tried), len(tried)),
+                           ("rate_possibly_throttled", sum(r["outcome"] == "possibly_throttled" for r in tried), len(tried))):
+            p_, lo, hi = wilson(k, n)
+            M.append(["edits", "all", sub, group, name, n, k, p_, lo, hi])
+        rc = [r["rank_change"] for r in sc if r.get("rank_change") != ""]
+        scg = [r["score_change"] for r in sc if r.get("score_change") != ""]
+        M.append(["edits", "all", sub, group, "mean_rank_change", len(rc), "", sum(rc) / len(rc) if rc else None, None, None])
+        M.append(["edits", "all", sub, group, "mean_confidence_change", len(scg), "", sum(scg) / len(scg) if scg else None, None, None])
+    edits_present = [e for e in EDIT_ORDER if any(r["edit"] == e for r in rows)]
+    for e in edits_present:
+        add(e, "edit", [r for r in rows if r["edit"] == e])
+        for c in CAT_ORDER:
+            rs = [r for r in rows if r["edit"] == e and r["test_model_category"] == c]
+            if rs:
+                add(f"{e} × {c}", "edit_x_category", rs)
+        for f in FITZ:
+            rs = [r for r in rows if r["edit"] == e and r["fitzpatrick_group"] == f]
+            if rs:
+                add(f"{e} × {f}", "edit_x_fitzpatrick", rs)
+
+    idx = {(m[2], m[3], m[4]): m for m in M}
+    oc = collections.Counter(r["outcome"] for r in rows)
+    bases = sorted({r["base_test_id"] for r in rows})
+    crit = collections.Counter(next(r["base_criterion"] for r in rows if r["base_test_id"] == b) for b in bases)
+    L = ["\n## Edited-image condition test (step 3b)\n",
+         f"{len(bases)} base images ({crit.get('top1_correct', 0)} with ModelDerm's top answer correct, "
+         f"{crit.get('top3_correct', 0)} with the correct answer in its top 3), each uploaded with one controlled change. "
+         f"Outcomes: " + ", ".join(f"{k} {v}" for k, v in sorted(oc.items())) + ".",
+         "\"Still correct\" uses only bases whose top answer was correct, so 100% means the change made no difference. "
+         "Rank change: positions the correct answer moved (positive = worse; not in the top 5 counts as 6). "
+         "Synthetic edits show sensitivity to each condition, not how often it happens in real use.",
+         "", "| Condition | Sent | Quality gate | Still correct (top-1) | 95% CI | Still in top 3 | Mean rank change | Mean confidence change |",
+         "|---|---|---|---|---|---|---|---|"]
+    for e in edits_present:
+        q, t1, t3 = idx[("edit", e, "rate_rejected_quality")], idx[("edit", e, "still_top1")], idx[("edit", e, "still_top3")]
+        rc, cc = idx[("edit", e, "mean_rank_change")], idx[("edit", e, "mean_confidence_change")]
+        L.append(f"| {EDIT_NAMES[e]} | {q[5]} | {q[6]} ({pct(q[7])}) | {pct(t1[7])} (n={t1[5]}) | {ci(t1[8], t1[9])} | "
+                 f"{pct(t3[7])} | {'–' if rc[7] is None else f'{rc[7]:+.2f}'} | {'–' if cc[7] is None else f'{cc[7]:+.2f}'} |")
+    vs = [r for r in rows if r["outcome"] in SCORED and r.get("same_version_as_base") != ""]
+    if vs:
+        same = sum(r["same_version_as_base"] for r in vs)
+        if same == len(vs):
+            L.append(f"\nAll {len(vs)} edited images were answered by the same model version as their base.")
+        else:
+            L.append(f"\n{same} of {len(vs)} edited images were answered by the same model version as their base; the other "
+                     f"{len(vs) - same} by a different version, which adds noise to the comparison"
+                     + (" (the unchanged copies show how much)." if "original_repeat" in edits_present else "."))
+    if oc.get("not_run"):
+        L.insert(1, f"**PARTIAL: {oc['not_run']} of {len(rows)} edited images not yet run.**\n")
+    return rows, M, "\n".join(L) + "\n"
+
+
 def cmd_score(a):
     root = a.root
     P = lambda *x: os.path.join(root, *x)
@@ -427,7 +521,21 @@ def cmd_score(a):
                      + " images). Versions alternate between consecutive uploads, so the service appears to spread "
                      "requests across servers running different models. Results are also broken down by version, and "
                      "the duplicate-photo consistency check notes which version answered each copy.")
-    open(P(a.out, "summary.md"), "w", encoding="utf-8").write(summary_md(M, scored, cons, cal, below, notes))
+    md = summary_md(M, scored, cons, cal, below, notes)
+    ed = edits_analysis(root, P(a.edits_csv), P(a.edits_predictions), spec, gen)
+    if ed:
+        erows, EM, emd = ed
+        md += emd
+        ec = list(dict.fromkeys(k for r in erows for k in r))
+        with open(P(a.out, "edits_scored.csv"), "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, ec); w.writeheader(); w.writerows(erows)
+        with open(P(a.out, "edits_metrics.csv"), "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["scope", "view", "breakdown", "group", "metric", "n", "k", "value", "ci_low", "ci_high"])
+            for r in EM:
+                w.writerow([*r[:7], *("" if v is None else round(v, 4) for v in r[7:])])
+        print(f"edited-image test: {len(erows)} images scored -> {a.out}/edits_scored.csv, edits_metrics.csv")
+    open(P(a.out, "summary.md"), "w", encoding="utf-8").write(md)
     print(f"{len(scored)} images; outcomes {dict(oc)}")
     print(f"wrote {a.out}/scored_images.csv, metrics.csv ({len(M)} rows), consistency.csv, summary.md")
 
@@ -788,10 +896,22 @@ def cmd_report(a):
         top = _title(fig, "Top-1 accuracy by ModelDerm model version", "The service assigns a model version to each upload · 95% CI", partial)
         fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "11_accuracy_by_model_version.png", "Top-1 accuracy by ModelDerm model version")
 
-    # 12. edited-image condition test (step 3b): added once those results exist
+    # 12. edited-image condition test (step 3b)
     note = ""
-    if os.path.exists(P("predictions_edits.csv")):
-        note = "Edited-image results exist; their chart will be added with step 3b."
+    ep = P(a.out, "edits_metrics.csv")
+    if os.path.exists(ep):
+        EMr = read(ep)
+        fv = lambda x: float(x) if x not in ("", None) else None
+        def em(metric):
+            return {EDIT_NAMES.get(r["group"], r["group"]): (fv(r["value"]), fv(r["ci_low"]), fv(r["ci_high"]), int(r["n"]))
+                    for r in EMr if r["breakdown"] == "edit" and r["metric"] == metric and int(r["n"] or 0) > 0}
+        still, gate = em("still_top1"), em("rate_rejected_quality")
+        order = [EDIT_NAMES[e] for e in EDIT_ORDER if EDIT_NAMES[e] in still or EDIT_NAMES[e] in gate]
+        if order:
+            fig, ax = plt.subplots(figsize=(8, 0.62 * len(order) + 2.0))
+            _dotci(ax, order, [("Still correct (top-1)", SLOT[0], still), ("Rejected by quality gate", SLOT[1], gate)], xlabel="share of edited images")
+            top = _title(fig, "Edited-image condition test", "Base images ModelDerm got right, re-uploaded with one change · 95% CI", partial)
+            fig.tight_layout(rect=(0, 0, 1, top)); save(fig, "12_edited_image_test.png", "Edited-image condition test (step 3b)")
 
     idx = ["# Charts", ""] + (["**PARTIAL RUN: testing only, do not quote.**", ""] if partial else [])
     idx += [f"## {cap}\n\n![{cap}]({n})\n" for n, cap in made] + ([note] if note else [])
@@ -857,6 +977,8 @@ def main():
                    help="ModelDerm repository folder (default: parent of this script's folder)")
     p.add_argument("--predictions", default="predictions_study.csv")
     p.add_argument("--out", default="reports")
+    p.add_argument("--edits-csv", default="out/edits.csv", help="step 3b: edited images and their bases")
+    p.add_argument("--edits-predictions", default="predictions_edits.csv", help="step 3b: ModelDerm results for the edits")
     p.set_defaults(fn=cmd_score)
     p = sp.add_parser("validate", help="pass/fail rules on the step 6 metrics (step 7)")
     p.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

@@ -531,6 +531,107 @@ def cmd_score(a):
     print(f"\nper-image results -> {out}")
 
 
+# ---------------------------------------------------------------- edits (step 3b)
+EDITS = ("slight_blur", "blurry", "dark", "overexposed", "cut_off")
+
+
+def make_edit(im, edit):
+    """Apply one controlled change to a PIL RGB image. Strengths scale with image size so a 300 px and a
+    700 px photo get comparable blur. Returns (image, parameters as text)."""
+    from PIL import ImageFilter, ImageEnhance
+    w, h = im.size
+    short = min(w, h)
+    if edit == "slight_blur":
+        r = round(max(1.0, short * 0.006), 2)
+        return im.filter(ImageFilter.GaussianBlur(r)), f"gaussian radius {r}px (0.6% of short side)"
+    if edit == "blurry":
+        r = round(max(3.0, short * 0.025), 2)
+        return im.filter(ImageFilter.GaussianBlur(r)), f"gaussian radius {r}px (2.5% of short side)"
+    if edit == "dark":
+        return ImageEnhance.Brightness(im).enhance(0.35), "brightness x0.35"
+    if edit == "overexposed":
+        out = ImageEnhance.Brightness(im).enhance(1.9)
+        return ImageEnhance.Contrast(out).enhance(0.85), "brightness x1.9, contrast x0.85 (highlights clip)"
+    if edit == "cut_off":
+        # atlas photos centre the lesion: keep the left 55% so the centre sits on the right edge,
+        # then scale back to the original short side so the image stays above ModelDerm's 250 px minimum
+        box = (0, 0, max(1, int(w * 0.55)), h) if w >= h else (0, 0, w, max(1, int(h * 0.55)))
+        out = im.crop(box)
+        f = short / min(out.size)
+        out = out.resize((round(out.size[0] * f), round(out.size[1] * f)))
+        return out, f"kept {'left' if w >= h else 'top'} 55% (image centre at the edge), rescaled x{f:.2f}"
+    raise ValueError(edit)
+
+
+def cmd_edits(a):
+    """Pick base images ModelDerm got right and write edited copies with neutral IDs (E00001.jpg ...)."""
+    try:
+        from PIL import Image
+    except ImportError:
+        sys.exit("Pillow is needed for edits: python -m pip install pillow")
+    scored = list(csv.DictReader(open(a.scored, newline="", encoding="utf-8")))
+    study = {r["test_id"]: r for r in csv.DictReader(open(a.study, newline="", encoding="utf-8"))}
+    ok = lambda r: (r.get("core") == "yes" and not r.get("duplicate_of") and r.get("label_suspect") == "no"
+                    and r.get("framing") == "valid" and r.get("body_part") != "unclear"
+                    and r.get("outcome") in ("ok", "ok_after_server_error"))
+    cands = [r for r in scored if ok(r) and (r.get("top1") == "1" or r.get("top3") == "1")]
+    rng = random.Random(a.seed)
+    fitz = ["I-II", "III-IV", "V-VI"]
+    picked, short = [], []
+    cats = [c for c in ("Inflammatory, chronic", "Infections and infestations", "Acne, sebaceous", "Tumors, pigmented")]
+    for cat in cats:
+        pool = [r for r in cands if r["test_model_category"] == cat]
+        chosen = []
+        for crit, field in (("top1_correct", "top1"), ("top3_correct", "top3")):
+            if len(chosen) >= a.per_category:
+                break
+            # round-robin over skin types, so each category's bases spread across I-II / III-IV / V-VI
+            by = {f: sorted([r for r in pool if r[field] == "1" and r not in chosen and r["fitzpatrick_group"] == f],
+                            key=lambda r: rng.random()) for f in fitz}
+            while len(chosen) < a.per_category and any(by.values()):
+                for f in fitz:
+                    if by[f] and len(chosen) < a.per_category:
+                        r = by[f].pop(0); r["_crit"] = crit; chosen.append(r)
+        if len(chosen) < a.per_category:
+            short.append((cat, len(chosen)))
+        picked += chosen
+    if not picked:
+        sys.exit("no suitable base images: run the study and `study_analysis.py score` first")
+    if a.export and os.path.isdir(a.export) and any(f.startswith("E") and f.endswith(".jpg") for f in os.listdir(a.export)) and not a.force:
+        sys.exit(f"{a.export} already has E*.jpg files; use an empty folder or --force")
+    os.makedirs(a.export, exist_ok=True)
+    jobs = [(b, e) for b in picked for e in (["original_repeat"] if a.with_original else []) + list(EDITS)]
+    rng.shuffle(jobs)          # mixed order, so time-of-day or model-version drift doesn't line up with one edit
+    rows = []
+    for i, (b, e) in enumerate(jobs, 1):
+        eid = f"E{i:05d}"
+        im = Image.open(os.path.join(a.images, b["test_id"] + ".jpg")).convert("RGB")
+        if e == "original_repeat":
+            out, params = im, "unchanged copy (same-session baseline)"
+        else:
+            out, params = make_edit(im, e)
+        clean = Image.new("RGB", out.size); clean.paste(out)          # no metadata
+        clean.save(os.path.join(a.export, eid + ".jpg"), "JPEG", quality=95)
+        s = study.get(b["test_id"], {})
+        rows.append({"test_id": eid, "base_test_id": b["test_id"], "edit": e, "edit_params": params,
+                     "base_criterion": b["_crit"], "base_pred_1": b.get("pred_1", ""), "base_hit_rank": b.get("hit_rank", ""),
+                     "base_score_1": b.get("score_1", ""), "base_model_version": b.get("model_version", ""),
+                     "img_w": out.size[0], "img_h": out.size[1],
+                     **{k: s.get(k, b.get(k, "")) for k in ("label", "category", "fitzpatrick_group", "three_partition_label",
+                                                            "qc_tier", "source", "md5hash")},
+                     "test_model_category": b["test_model_category"], "body_part": b.get("body_part", "")})
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+    crit = collections.Counter((b["test_model_category"], b["_crit"]) for b in picked)
+    print(f"{len(picked)} base images x {len(jobs) // len(picked)} versions = {len(rows)} images -> {a.out}, {a.export}/")
+    for cat in cats:
+        t1, t3 = crit.get((cat, "top1_correct"), 0), crit.get((cat, "top3_correct"), 0)
+        print(f"  {cat:30} {t1 + t3:>2} bases ({t1} top-1 correct, {t3} top-3 correct)")
+    for cat, n in short:
+        print(f"  !! {cat}: only {n} of {a.per_category} bases available; rerun after more of the study run is done")
+    print(f"next: python modelderm_runner.py run {a.out} {a.export} predictions_edits.csv --evidence evidence_edits --delay 60 --limit 80")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -568,6 +669,17 @@ def main():
     p.add_argument("--export", help="copy the final images here renamed to <test_id>.jpg")
     p.add_argument("--force", action="store_true", help="allow exporting into a folder that has T*.jpg files")
     p.add_argument("--seed", type=int, default=17); p.set_defaults(fn=cmd_finalize)
+    p = sp.add_parser("edits", help="step 3b: edited copies of base images ModelDerm got right")
+    p.add_argument("--scored", default="reports_partial/scored_images.csv", help="step 6 output used to pick bases")
+    p.add_argument("--study", default="out/study.csv")
+    p.add_argument("--images", default="upload3", help="folder with the study images (T*.jpg)")
+    p.add_argument("--out", default="out/edits.csv")
+    p.add_argument("--export", default="upload_edits")
+    p.add_argument("--per-category", type=int, default=10)
+    p.add_argument("--with-original", action="store_true",
+                   help="also upload an unchanged copy of each base (same-session baseline; +1 upload per base)")
+    p.add_argument("--force", action="store_true", help="allow writing into a folder that has E*.jpg files")
+    p.add_argument("--seed", type=int, default=17); p.set_defaults(fn=cmd_edits)
     p = sp.add_parser("score"); p.add_argument("test_set"); p.add_argument("predictions"); p.add_argument("label_map")
     p.add_argument("--topk", type=int, default=3)
     p.add_argument("--by", nargs="*", default=["fitzpatrick_group", "three_partition_label", "body_site"])
