@@ -62,6 +62,10 @@
   #tip .key { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 6px; }
   .foot { color: var(--text-secondary); font-size: 12px; margin-top: 18px; }
   .foot li { margin: 2px 0; }
+  .section { grid-column: 1 / -1; margin: 10px 0 -4px; }
+  .section h2 { font-size: 17px; margin: 0 0 2px; }
+  td.num, th.num { text-align: right; }
+  td.bad { color: var(--warn); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -92,6 +96,25 @@
     <div class="card"><h2>Top-1 by body part</h2><p class="note">Body-part labels are AI-derived and not human-verified.</p><svg id="c-body"></svg></div>
     <div class="card wide"><h2>What happened to each upload</h2><p class="note">Share of images sent. Rejections and refusals are not counted in accuracy.</p>
       <div class="legend"><span><i class="sq" style="background:var(--series-1)"></i>Result returned</span><span><i class="sq" style="background:var(--series-2)"></i>Quality gate (SUBMIT AGAIN)</span><span><i class="sq" style="background:var(--series-3)"></i>Refused: possible throttling</span><span><i class="sq" style="background:var(--series-4)"></i>Server rejected / other error</span></div><svg id="c-out"></svg></div>
+    <div class="section ecard"><h2>Image-condition test (step 3b)</h2>
+      <p class="sub">Photos ModelDerm got right in the main run, re-uploaded with one change each. Two no-change references:
+        <b>Original (main run)</b>, each photo's own earlier result, and <b>Unchanged copy</b>, the same photo uploaded again without edits in the same session.
+        A quality-gate refusal counts as a miss. Category, skin-type, body-part, resolution and scoring filters apply.</p>
+      <p class="partial" id="e-partial"></p></div>
+    <div class="card wide ecard"><h2>Accuracy under each image condition vs no change</h2>
+      <p class="note" id="e-head">Dashed line: top-1 for the unchanged copy. Hover for counts.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Correct (top-1)</span><span><i style="background:var(--series-2)"></i>Correct in top 3</span><span><i style="background:var(--series-3)"></i>Refused by quality gate</span><span>┆ unchanged copy, top-1</span></div><svg id="c-edit"></svg></div>
+    <div class="card ecard"><h2>Change caused by each edit</h2><p class="note">Each edited copy minus the unchanged copy of the same photo, in percentage points. Left of 0 = worse; n = photo pairs.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Top-1</span><span><i style="background:var(--series-2)"></i>Top-3</span></div><svg id="c-edelta"></svg></div>
+    <div class="card ecard"><h2>Rank and confidence of the correct answer</h2><p class="note">Change vs the unchanged copy. Rank: right of 0 = worse (6 = not in the top 5 or refused). Confidence: the score given to the correct answer, in percentage points; left of 0 = worse.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Rank change (positions)</span></div><svg id="c-erank"></svg>
+      <div class="legend" style="margin-top:10px"><span><i style="background:var(--series-2)"></i>Confidence change (percentage points)</span></div><svg id="c-econf"></svg></div>
+    <div class="card ecard"><h2>Top-1 by condition and skin type</h2><p class="note">About 13 photos per skin type: read the intervals, not just the dots.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>I-II</span><span><i style="background:var(--series-2)"></i>III-IV</span><span><i style="background:var(--series-3)"></i>V-VI</span></div><svg id="c-efitz"></svg></div>
+    <div class="card ecard"><h2>Top-1 by condition and category</h2><p class="note">10 photos per category: read the intervals, not just the dots.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Inflammatory</span><span><i style="background:var(--series-2)"></i>Infections</span><span><i style="background:var(--series-3)"></i>Acne</span><span><i style="background:var(--series-4)"></i>Tumors</span></div><svg id="c-ecat"></svg></div>
+    <div class="card wide ecard"><h2>Per condition</h2><p class="note">Changes are paired per photo against the unchanged copy, with 95% intervals in brackets. Red = the interval lies entirely below no change.</p>
+      <div class="tablewrap"><table id="etbl"><thead></thead><tbody></tbody></table></div></div>
     <div class="card wide"><h2>Images</h2><p class="note" id="tablenote">Click a column to sort. Exact duplicate copies are not shown.</p>
       <div class="tablewrap"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
   </div>
@@ -103,6 +126,7 @@
 <script>
 const DATA = __DATA__;
 const META = __META__;
+const EDITS = __EDITS__;
 const CAT_ORDER = ["Inflammatory, chronic", "Infections and infestations", "Acne, sebaceous", "Tumors, pigmented"];
 const FITZ = ["I-II", "III-IV", "V-VI"];
 const SHORT = { "Inflammatory, chronic": "Inflammatory", "Infections and infestations": "Infections", "Acne, sebaceous": "Acne", "Tumors, pigmented": "Tumors", "Skin tumors": "Skin tumors" };
@@ -117,7 +141,8 @@ $("partial").textContent = META.partial ? `PARTIAL RUN: ${META.not_run} of ${MET
  ["Body part, image quality and the label map are AI-derived and not human-verified."],
  ["'Generic answers count' accepts answers like 'Skin Cancer' for melanoma; 'Specific names only' does not."],
  ["ModelDerm throttled the study after ~150 uploads in an hour; refused images are shown as 'possible throttling' and left out of accuracy."],
- ["Rebuilt by run_report.ps1 each time the analysis runs. Source: reports/scored_images.csv."]]
+ ["Step 3b edits are synthetic: they show how sensitive ModelDerm is to each condition, not how often the condition occurs."],
+ ["Rebuilt by run_report.ps1 each time the analysis runs. Sources: reports/scored_images.csv and reports/edits_scored.csv."]]
   .forEach(([t]) => { const li = document.createElement("li"); li.textContent = t; $("foot").appendChild(li); });
 
 // ---------- filters ----------
@@ -186,7 +211,7 @@ function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, ta
 function txt(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
 
 // horizontal dot + CI chart. groups: [{label, series: [{name, color, stat}]}]
-function dotChart(svg, groups, { labelW = 190 } = {}) {
+function dotChart(svg, groups, { labelW = 190, ref = null, showN = true } = {}) {
   svg.replaceChildren();
   const W = svg.clientWidth || 520, rowH = 22 * Math.max(...groups.map(g => g.series.length), 1) + 12;
   const H = groups.length * rowH + 28; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
@@ -194,11 +219,12 @@ function dotChart(svg, groups, { labelW = 190 } = {}) {
   const grid = el("g", { class: "grid" }, svg);
   [0, .25, .5, .75, 1].forEach(t => { el("line", { x1: X(t), x2: X(t), y1: 0, y2: H - 22 }, grid); txt(svg, X(t), H - 6, pct(t), { class: "muted", "text-anchor": "middle" }); });
   if (!groups.length) { txt(svg, W / 2, 30, "No images for this selection", { class: "muted", "text-anchor": "middle" }); return; }
+  if (ref != null) el("line", { x1: X(ref), x2: X(ref), y1: 0, y2: H - 22, stroke: css("--text-secondary"), "stroke-dasharray": "4 3" }, svg);
   groups.forEach((g, i) => {
     const yc = i * rowH + rowH / 2;
     txt(svg, x0 - 10, yc + 4, g.label, { "text-anchor": "end" });
     const nShown = g.series.find(s => s.stat)?.stat?.n;
-    if (nShown != null) txt(svg, x0 - 10, yc + 17, `n=${nShown}`, { class: "muted", "text-anchor": "end" });
+    if (showN && nShown != null) txt(svg, x0 - 10, yc + 17, `n=${nShown}`, { class: "muted", "text-anchor": "end" });
     g.series.forEach((s, j) => {
       const y = yc + (g.series.length === 1 ? 0 : (j - (g.series.length - 1) / 2) * 20);
       if (!s.stat) return;
@@ -210,7 +236,7 @@ function dotChart(svg, groups, { labelW = 190 } = {}) {
       const hit = el("rect", { class: "hit", x: Math.min(X(lo), X(p) - 12) - 6, y: y - 12,
                                width: Math.max(X(hi) - X(lo) + 12, 24) + 12, height: 24, tabindex: 0 }, svg);
       const lift = on => { dot.setAttribute("r", on ? 6.5 : 5); dot.setAttribute("stroke", on ? css("--text-primary") : css("--surface-1")); };
-      const lines = [[pct(p), true], [`${s.name} · ${g.label}`, false, s.color], [`95% CI ${pct(lo)}–${pct(hi)}`], [`${k} of ${n} correct`]];
+      const lines = [[pct(p), true], [`${s.name} · ${g.label}`, false, s.color], [`95% CI ${pct(lo)}–${pct(hi)}`], [`${k} of ${n} ${s.what || "correct"}`]];
       hit.addEventListener("pointermove", ev => { lift(true); showTip(ev, lines); });
       hit.addEventListener("pointerleave", () => { lift(false); hideTip(); });
       hit.addEventListener("focus", () => { lift(true); const b = hit.getBoundingClientRect(); showTip({ clientX: b.right, clientY: b.top }, lines); });
@@ -271,6 +297,162 @@ function renderTable(rows) {
   $("tablenote").textContent = `${rows.length} images in this selection. Click a column to sort. Exact duplicate copies are not shown.`;
 }
 
+// ---------- step 3b: edited-image condition test ----------
+const EDIT_ORDER = ["original_repeat", "slight_blur", "blurry", "dark", "overexposed", "cut_off"];
+const EDIT_NAMES = { original_main: "Original (main run)", original_repeat: "Unchanged copy", slight_blur: "Slight blur",
+                     blurry: "Blurry", dark: "Dark", overexposed: "Overexposed", cut_off: "Lesion cut off at edge" };
+const USABLE = o => SCORED.has(o) || o === "rejected_quality";
+const strictOn = () => $("f-score").value === "strict";
+const sg = (v, d = 0, k = 100) => { const a = Math.abs(v * k).toFixed(d); return Number(a) === 0 ? "0" : (v > 0 ? "+" : "−") + a; };
+
+function eslice(ignore = {}) {
+  const sc = $("f-scope").value, view = $("f-view").value;
+  const c = $("f-cat").value, f = $("f-fitz").value, b = $("f-body").value, r = $("f-res").value;
+  return EDITS.filter(d => (sc === "all" || (sc === "core" ? d.core : !d.core)) && (view === "all" || d.suspect === "no")
+    && (ignore.cat || !c || d.cat === c) && (ignore.fitz || !f || d.fitz === f) && (!b || d.body === b) && (!r || d.res === r));
+}
+// mean with a 95% interval; range = [lo, hi] keeps the interval inside possible values
+function meanCI(xs, range = null) {
+  const n = xs.length; if (!n) return null;
+  const m = xs.reduce((a, b) => a + b, 0) / n;
+  if (n < 2) return { p: m, lo: null, hi: null, n };
+  const h = 1.96 * Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (n - 1)) / Math.sqrt(n);
+  return { p: m, lo: range ? Math.max(range[0], m - h) : m - h, hi: range ? Math.min(range[1], m + h) : m + h, n };
+}
+const P01 = [0, 1], PM1 = [-1, 1];
+// one edited upload -> correct / rank / confidence, with a quality-gate refusal counted as a miss
+function eff(d) {
+  if (!USABLE(d.outcome)) return null;
+  const ok = SCORED.has(d.outcome), s = strictOn();
+  const rank = ok ? ((s ? d.srank : d.rank) ?? 6) : 6;
+  return { t1: rank === 1 ? 1 : 0, t3: rank <= 3 ? 1 : 0, rank, conf: ok ? ((s ? d.sconf : d.conf) ?? 0) : 0 };
+}
+function baseEff(d) {
+  if (d.bt1 == null) return null;
+  const s = strictOn();
+  return { t1: s ? d.bs1 : d.bt1, t3: s ? d.bs3 : d.bt3, conf: (s ? d.bsconf : d.bconf) ?? 0 };
+}
+function editStats(rows) {
+  const out = {}, sum = (xs, k) => xs.reduce((a, x) => a + x[k], 0);
+  const bases = [...new Map(rows.map(d => [d.base, d])).values()].map(baseEff).filter(Boolean);
+  if (bases.length) out.original_main = { c1: wilson(sum(bases, "t1"), bases.length), c3: wilson(sum(bases, "t3"), bases.length),
+                                          conf: meanCI(bases.map(x => x.conf), P01) };
+  const rep = new Map(rows.filter(d => d.edit === "original_repeat" && eff(d)).map(d => [d.base, eff(d)]));
+  EDIT_ORDER.forEach(e => {
+    const rs = rows.filter(d => d.edit === e); if (!rs.length) return;
+    const tried = rs.filter(d => d.outcome !== "not_run"), us = rs.map(eff).filter(Boolean);
+    const ans = rs.filter(d => SCORED.has(d.outcome));
+    const pairs = e === "original_repeat" ? [] : rs.map(d => [eff(d), rep.get(d.base)]).filter(([x, u]) => x && u);
+    const gk = tried.filter(d => d.outcome === "rejected_quality").length;
+    out[e] = { sent: tried.length, notRun: rs.length - tried.length, gate: wilson(gk, tried.length),
+               c1: wilson(sum(us, "t1"), us.length), c3: wilson(sum(us, "t3"), us.length), conf: meanCI(us.map(x => x.conf), P01),
+               d1: meanCI(pairs.map(([x, u]) => x.t1 - u.t1), PM1), d3: meanCI(pairs.map(([x, u]) => x.t3 - u.t3), PM1),
+               drank: meanCI(pairs.map(([x, u]) => x.rank - u.rank)), dconf: meanCI(pairs.map(([x, u]) => x.conf - u.conf), PM1),
+               same: ans.length ? { k: ans.filter(d => d.same).length, n: ans.length } : null };
+  });
+  return out;
+}
+
+// horizontal dot + CI chart for changes around zero
+function diffChart(svg, groups, { labelW = 170, fmt = v => sg(v), unit = "pp", min = 0.25 } = {}) {
+  svg.replaceChildren();
+  const W = svg.clientWidth || 520, ns = Math.max(...groups.map(g => g.series.length), 1), rowH = 22 * ns + 12;
+  const H = Math.max(groups.length, 1) * rowH + 28; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
+  if (!groups.length) { txt(svg, W / 2, 30, "No paired results for this selection", { class: "muted", "text-anchor": "middle" }); return; }
+  const vals = groups.flatMap(g => g.series.flatMap(s => s.stat ? [s.stat.p, s.stat.lo ?? s.stat.p, s.stat.hi ?? s.stat.p] : []));
+  const a = Math.min(-min / 2, ...vals.map(v => v * 1.08)), b = Math.max(min / 2, ...vals.map(v => v * 1.08));
+  const x0 = labelW, x1 = W - 66, X = v => x0 + (v - a) / (b - a) * (x1 - x0);
+  const step = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5].find(c => (b - a) / c <= 5) || 10;
+  const grid = el("g", { class: "grid" }, svg);
+  for (let t = Math.ceil(a / step - 1e-9) * step; t <= b + 1e-9; t += step) {
+    el("line", { x1: X(t), x2: X(t), y1: 0, y2: H - 22 }, grid);
+    txt(svg, X(t), H - 6, fmt(t), { class: "muted", "text-anchor": "middle" });
+  }
+  el("line", { x1: X(0), x2: X(0), y1: 0, y2: H - 22, stroke: css("--text-secondary"), "stroke-width": 1.2 }, svg);
+  groups.forEach((g, i) => {
+    const yc = i * rowH + rowH / 2;
+    txt(svg, x0 - 10, yc + 4, g.label, { "text-anchor": "end" });
+    const nShown = g.series.find(s => s.stat)?.stat?.n;
+    if (nShown != null) txt(svg, x0 - 10, yc + 17, `n=${nShown}`, { class: "muted", "text-anchor": "end" });
+    g.series.forEach((s, j) => {
+      if (!s.stat) return;
+      const y = yc + (g.series.length === 1 ? 0 : (j - (g.series.length - 1) / 2) * 20);
+      const { p, n } = s.stat, lo = s.stat.lo ?? p, hi = s.stat.hi ?? p;
+      const gg = el("g", {}, svg);
+      el("line", { x1: X(lo), x2: X(hi), y1: y, y2: y, stroke: s.color, "stroke-width": 2, "stroke-linecap": "round", opacity: .55 }, gg);
+      const dot = el("circle", { cx: X(p), cy: y, r: 5, fill: s.color, stroke: css("--surface-1"), "stroke-width": 2 }, gg);
+      txt(gg, X(hi) + 6, y + 4, `${fmt(p)}${unit === "pp" ? " pp" : ""}`, { class: "muted" });
+      const hit = el("rect", { class: "hit", x: Math.min(X(lo), X(p) - 12) - 6, y: y - 12,
+                               width: Math.max(X(hi) - X(lo) + 12, 24) + 12, height: 24, tabindex: 0 }, svg);
+      const lift = on => { dot.setAttribute("r", on ? 6.5 : 5); dot.setAttribute("stroke", on ? css("--text-primary") : css("--surface-1")); };
+      const lines = [[`${fmt(p)} ${unit}`, true], [`${s.name} · ${g.label}`, false, s.color],
+                     [s.stat.lo != null ? `95% CI ${fmt(s.stat.lo)} to ${fmt(s.stat.hi)}` : "too few pairs for an interval"],
+                     [`${n} photo pair${n === 1 ? "" : "s"}`]];
+      hit.addEventListener("pointermove", ev => { lift(true); showTip(ev, lines); });
+      hit.addEventListener("pointerleave", () => { lift(false); hideTip(); });
+      hit.addEventListener("focus", () => { lift(true); const b = hit.getBoundingClientRect(); showTip({ clientX: b.right, clientY: b.top }, lines); });
+      hit.addEventListener("blur", () => { lift(false); hideTip(); });
+    });
+  });
+}
+
+function renderEdits() {
+  const cards = document.querySelectorAll(".ecard");
+  if (!EDITS.length) { cards.forEach(c => c.style.display = "none"); return; }
+  $("e-partial").textContent = META.edits_not_run ? `PARTIAL: ${META.edits_not_run} of ${META.edits_n} edited images not yet run. Testing only; do not quote.` : "";
+  const C = i => css(`--series-${i}`);
+  const rows = eslice(), st = editStats(rows);
+  const keys = ["original_main", ...EDIT_ORDER].filter(k => st[k] && st[k].c1);
+  dotChart($("c-edit"), keys.map(k => ({ label: EDIT_NAMES[k], series: [
+      { name: "Correct (top-1)", color: C(1), stat: st[k].c1 },
+      { name: "Correct in top 3", color: C(2), stat: st[k].c3 },
+      { name: "Refused by quality gate", color: C(3), stat: st[k].gate, what: "refused" }] })),
+    { labelW: 170, ref: st.original_repeat?.c1?.p ?? null });
+  const eds = EDIT_ORDER.filter(k => k !== "original_repeat" && st[k]?.d1);
+  const worst = eds.filter(k => st[k].d1.p < 0).sort((a, b) => st[a].d1.p - st[b].d1.p)[0];
+  $("e-head").textContent = "Dashed line: top-1 for the unchanged copy. Hover for counts." +
+    (worst ? ` Largest top-1 drop vs the unchanged copy in this selection: ${EDIT_NAMES[worst]} (${sg(st[worst].d1.p)} pp).` : "");
+  diffChart($("c-edelta"), eds.map(k => ({ label: EDIT_NAMES[k], series: [
+    { name: "Top-1", color: C(1), stat: st[k].d1 }, { name: "Top-3", color: C(2), stat: st[k].d3 }] })));
+  diffChart($("c-erank"), eds.map(k => ({ label: EDIT_NAMES[k], series: [{ name: "Rank of correct answer", color: C(1), stat: st[k].drank }] })),
+            { fmt: v => sg(v, 1, 1), unit: "positions", min: 1 });
+  diffChart($("c-econf"), eds.map(k => ({ label: EDIT_NAMES[k], series: [{ name: "Confidence in correct answer", color: C(2), stat: st[k].dconf }] })),
+            { unit: "pp" });
+  // subgroup charts ignore their own dimension's filter, like the main charts
+  const fr = eslice({ fitz: true }), byF = Object.fromEntries(FITZ.map(f => [f, editStats(fr.filter(d => d.fitz === f))]));
+  const fk = ["original_main", ...EDIT_ORDER].filter(k => FITZ.some(f => byF[f][k]?.c1));
+  dotChart($("c-efitz"), fk.map(k => ({ label: EDIT_NAMES[k], series: FITZ.map((f, i) => ({ name: f, color: C(i + 1), stat: byF[f][k]?.c1 })) })), { labelW: 160, showN: false });
+  const cr = eslice({ cat: true }), byC = Object.fromEntries(CAT_ORDER.map(c => [c, editStats(cr.filter(d => d.cat === c))]));
+  const ck = ["original_main", ...EDIT_ORDER].filter(k => CAT_ORDER.some(c => byC[c][k]?.c1));
+  dotChart($("c-ecat"), ck.map(k => ({ label: EDIT_NAMES[k], series: CAT_ORDER.map((c, i) => ({ name: SHORT[c], color: C(i + 1), stat: byC[c][k]?.c1 })) })), { labelW: 160, showN: false });
+  // per-condition table
+  const H = ["Condition", "Sent", "Quality gate", "Correct (top-1)", "Correct (top-3)", "Change in top-1", "Change in top-3",
+             "Change in rank", "Change in confidence", "Same model version as base"];
+  const thead = $("etbl").tHead, tbody = $("etbl").tBodies[0];
+  thead.replaceChildren(); tbody.replaceChildren();
+  const hr = document.createElement("tr");
+  H.forEach((h, i) => { const th = document.createElement("th"); th.textContent = h; if (i) th.className = "num"; th.style.cursor = "default"; hr.appendChild(th); });
+  thead.appendChild(hr);
+  const pc = s => s ? `${pct(s.p)} (${s.k}/${s.n})` : "–";
+  const dv = (s, f = v => sg(v), u = " pp", worseIfPositive = false) => {
+    if (!s) return ["–", ""];
+    const txt_ = `${f(s.p)}${u}` + (s.lo != null ? ` [${f(s.lo)}, ${f(s.hi)}]` : "");
+    const bad = s.lo != null && (worseIfPositive ? s.lo > 0 : s.hi < 0);
+    return [txt_, bad ? "bad" : ""];
+  };
+  keys.forEach(k => {
+    const x = st[k], ref = k === "original_main" ? "–" : "reference";
+    const cells = [[EDIT_NAMES[k], ""], [x.sent ?? "–", "num"], [x.gate ? `${pct(x.gate.p)} (${x.gate.k}/${x.gate.n})` : "–", "num"],
+                   [pc(x.c1), "num"], [pc(x.c3), "num"]];
+    if (k === "original_main" || k === "original_repeat") cells.push(...[ref, ref, ref, ref].map(v => [v, "num"]));
+    else cells.push(...[dv(x.d1), dv(x.d3), dv(x.drank, v => sg(v, 2, 1), "", true), dv(x.dconf)].map(([v, c]) => [v, `num ${c}`]));
+    cells.push([x.same ? `${pct(x.same.k / x.same.n)} (${x.same.k}/${x.same.n})` : "–", "num"]);
+    const tr = document.createElement("tr");
+    cells.forEach(([v, c]) => { const td = document.createElement("td"); td.textContent = v; td.className = c.trim(); tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+}
+
 // ---------- render ----------
 function render() {
   const rows = slice(), sc = rows.filter(d => SCORED.has(d.outcome));
@@ -302,6 +484,7 @@ function render() {
   const t = rows.filter(d => d.outcome !== "not_run");
   stackChart($("c-out"), [...cats.map(c => [c, t.filter(d => d.cat === c)]), ...FITZ.map(f => [`Skin type ${f}`, t.filter(d => d.fitz === f)])].filter(([, r]) => r.length));
   renderTable(rows.filter(d => d.outcome !== "not_run"));
+  renderEdits();
 }
 render();
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });

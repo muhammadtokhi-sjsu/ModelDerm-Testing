@@ -1,0 +1,17 @@
+original,copy,label_original,label_copy,both_scored,pred1_original,pred1_copy,same_pred1,same_top5_set,same_top5_order,score1_diff,version_original,version_copy
+T00086,T00155,myiasis,myiasis,1,Mucocele,Mucocele,1,0,0,0.01,v.20250624,v.20250624
+T00157,T00215,acne,acne,1,Milia,Milia,1,0,0,0.01,v.20250624,v.20250622
+T00083,T00220,rosacea,rosacea,1,Nonspecific (Normal) Nonspecific (normal),Nonspecific (Normal) Nonspecific (normal),1,0,0,0.08,v.20250523,v.20250523
+T00062,T00279,hidradenitis,hidradenitis,1,Hidradenitis suppurativa,Hidradenitis suppurativa,1,0,0,0.04,v.20250622,v.20250626
+T00233,T00282,hidradenitis,hidradenitis,1,Furuncle,Furuncle,1,1,0,0.01,v.20250626,v.20250622
+T00055,T00351,tungiasis,tungiasis,1,Skin Cancer,Skin Cancer,1,1,0,0.03,v.20250624,v.20250622
+T00344,T00366,acne,acne,1,Acne,Acne,1,1,1,0.0,v.20250622,v.20250622
+T00024,T00403,tungiasis,tungiasis,1,Wart,Wart,1,0,0,0.02,v.20250624,v.20250622
+T00042,T00419,prurigo nodularis,prurigo nodularis,1,Wart,Wart,1,0,0,0.02,v.20250626,v.20250622
+T00029,T00421,acne,acne,1,Lentigo,Lentigo,1,0,0,0.08,v.20250622,v.20250622
+T00195,T00435,rhinophyma,rosacea,1,Seborrheic dermatitis,Seborrheic dermatitis,1,0,0,0.03,v.20250622,v.20250622
+T00004,T00438,tungiasis,tungiasis,1,Wart,Wart,1,0,0,0.05,v.20250523,v.20250523
+T00253,T00441,tick bite,tick bite,1,Purpura,Purpura,1,0,0,0.02,v.20250622,v.20250624
+T00322,T00467,dermatofibroma,dermatofibroma,1,Dermatofibroma,Dermatofibroma,1,0,0,0.1,v.20250523,v.20250624
+T00368,T00488,dyshidrotic eczema,dyshidrotic eczema,0,,,,,,,,
+T00062,T00503,hidradenitis,hidradenitis,1,Hidradenitis suppurativa,Hidradenitis suppurativa,1,0,0,0.01,v.20250622,v.20250624

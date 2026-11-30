@@ -1,0 +1,673 @@
+scope,view,breakdown,group,metric,n,k,value,ci_low,ci_high
+edits,all,edit,original_main,correct_top1,40,40,1.0,0.9124,1.0
+edits,all,edit,original_main,correct_top3,40,40,1.0,0.9124,1.0
+edits,all,edit,original_main,strict_correct_top1,40,33,0.825,0.6805,0.9125
+edits,all,edit,original_main,mean_correct_confidence,40,,0.6392,0.5618,0.7167
+edits,all,edit,original_repeat,still_top1,40,39,0.975,0.8712,0.9956
+edits,all,edit,original_repeat,still_top3,40,40,1.0,0.9124,1.0
+edits,all,edit,original_repeat,correct_top1,40,39,0.975,0.8712,0.9956
+edits,all,edit,original_repeat,correct_top3,40,40,1.0,0.9124,1.0
+edits,all,edit,original_repeat,strict_correct_top1,40,33,0.825,0.6805,0.9125
+edits,all,edit,original_repeat,rate_rejected_quality,40,0,0.0,0.0,0.0876
+edits,all,edit,original_repeat,rate_possibly_throttled,40,0,0.0,0.0,0.0876
+edits,all,edit,original_repeat,mean_rank_change,40,,0.05,,
+edits,all,edit,original_repeat,mean_confidence_change,40,,0.0112,,
+edits,all,edit,original_repeat,mean_correct_confidence,40,,0.641,0.5603,0.7217
+edits,all,edit,slight_blur,still_top1,25,18,0.72,0.5242,0.8572
+edits,all,edit,slight_blur,still_top3,25,20,0.8,0.6087,0.9114
+edits,all,edit,slight_blur,correct_top1,40,18,0.45,0.3071,0.6017
+edits,all,edit,slight_blur,correct_top3,40,20,0.5,0.352,0.648
+edits,all,edit,slight_blur,strict_correct_top1,40,12,0.3,0.1807,0.4543
+edits,all,edit,slight_blur,rate_rejected_quality,40,15,0.375,0.2422,0.5297
+edits,all,edit,slight_blur,rate_possibly_throttled,40,0,0.0,0.0,0.0876
+edits,all,edit,slight_blur,mean_rank_change,25,,0.96,,
+edits,all,edit,slight_blur,mean_confidence_change,25,,-0.1508,,
+edits,all,edit,slight_blur,mean_correct_confidence,40,,0.2538,0.1584,0.3491
+edits,all,edit,slight_blur,delta_top1_vs_unchanged,40,,-0.525,-0.6967,-0.3533
+edits,all,edit,slight_blur,delta_top3_vs_unchanged,40,,-0.5,-0.6569,-0.3431
+edits,all,edit,slight_blur,delta_rank_vs_unchanged,40,,2.425,1.663,3.187
+edits,all,edit,slight_blur,delta_confidence_vs_unchanged,40,,-0.3872,-0.4841,-0.2904
+edits,all,edit,blurry,still_top1,40,3,0.075,0.0258,0.1986
+edits,all,edit,blurry,still_top3,40,10,0.25,0.1419,0.4019
+edits,all,edit,blurry,correct_top1,40,3,0.075,0.0258,0.1986
+edits,all,edit,blurry,correct_top3,40,10,0.25,0.1419,0.4019
+edits,all,edit,blurry,strict_correct_top1,40,3,0.075,0.0258,0.1986
+edits,all,edit,blurry,rate_rejected_quality,40,0,0.0,0.0,0.0876
+edits,all,edit,blurry,rate_possibly_throttled,40,0,0.0,0.0,0.0876
+edits,all,edit,blurry,mean_rank_change,40,,3.725,,
+edits,all,edit,blurry,mean_confidence_change,40,,-0.1485,,
+edits,all,edit,blurry,mean_correct_confidence,40,,0.0505,0.0207,0.0803
+edits,all,edit,blurry,delta_top1_vs_unchanged,40,,-0.9,-0.9942,-0.8058
+edits,all,edit,blurry,delta_top3_vs_unchanged,40,,-0.75,-0.8859,-0.6141
+edits,all,edit,blurry,delta_rank_vs_unchanged,40,,3.675,3.0904,4.2596
+edits,all,edit,blurry,delta_confidence_vs_unchanged,40,,-0.5905,-0.6683,-0.5127
+edits,all,edit,dark,still_top1,39,37,0.9487,0.8311,0.9858
+edits,all,edit,dark,still_top3,39,39,1.0,0.9103,1.0
+edits,all,edit,dark,correct_top1,40,37,0.925,0.8014,0.9742
+edits,all,edit,dark,correct_top3,40,39,0.975,0.8712,0.9956
+edits,all,edit,dark,strict_correct_top1,40,31,0.775,0.625,0.8768
+edits,all,edit,dark,rate_rejected_quality,40,1,0.025,0.0044,0.1288
+edits,all,edit,dark,rate_possibly_throttled,40,0,0.0,0.0,0.0876
+edits,all,edit,dark,mean_rank_change,39,,0.0769,,
+edits,all,edit,dark,mean_confidence_change,39,,-0.0156,,
+edits,all,edit,dark,mean_correct_confidence,40,,0.5995,0.5106,0.6884
+edits,all,edit,dark,delta_top1_vs_unchanged,40,,-0.05,-0.148,0.048
+edits,all,edit,dark,delta_top3_vs_unchanged,40,,-0.025,-0.074,0.024
+edits,all,edit,dark,delta_rank_vs_unchanged,40,,0.15,-0.1355,0.4355
+edits,all,edit,dark,delta_confidence_vs_unchanged,40,,-0.0415,-0.0854,0.0024
+edits,all,edit,overexposed,still_top1,34,19,0.5588,0.3945,0.7112
+edits,all,edit,overexposed,still_top3,34,25,0.7353,0.5688,0.854
+edits,all,edit,overexposed,correct_top1,40,19,0.475,0.3294,0.625
+edits,all,edit,overexposed,correct_top3,40,25,0.625,0.4703,0.7578
+edits,all,edit,overexposed,strict_correct_top1,40,15,0.375,0.2422,0.5297
+edits,all,edit,overexposed,rate_rejected_quality,40,6,0.15,0.0706,0.2907
+edits,all,edit,overexposed,rate_possibly_throttled,40,0,0.0,0.0,0.0876
+edits,all,edit,overexposed,mean_rank_change,34,,1.4118,,
+edits,all,edit,overexposed,mean_confidence_change,34,,-0.1209,,
+edits,all,edit,overexposed,mean_correct_confidence,40,,0.3123,0.215,0.4095
+edits,all,edit,overexposed,delta_top1_vs_unchanged,40,,-0.5,-0.6569,-0.3431
+edits,all,edit,overexposed,delta_top3_vs_unchanged,40,,-0.375,-0.5269,-0.2231
+edits,all,edit,overexposed,delta_rank_vs_unchanged,40,,1.9,1.2167,2.5833
+edits,all,edit,overexposed,delta_confidence_vs_unchanged,40,,-0.3287,-0.4246,-0.2329
+edits,all,edit,cut_off,still_top1,39,29,0.7436,0.5892,0.8543
+edits,all,edit,cut_off,still_top3,39,33,0.8462,0.7027,0.9275
+edits,all,edit,cut_off,correct_top1,40,29,0.725,0.5716,0.8389
+edits,all,edit,cut_off,correct_top3,40,33,0.825,0.6805,0.9125
+edits,all,edit,cut_off,strict_correct_top1,40,25,0.625,0.4703,0.7578
+edits,all,edit,cut_off,rate_rejected_quality,40,1,0.025,0.0044,0.1288
+edits,all,edit,cut_off,rate_possibly_throttled,40,0,0.0,0.0,0.0876
+edits,all,edit,cut_off,mean_rank_change,39,,0.7949,,
+edits,all,edit,cut_off,mean_confidence_change,39,,-0.0749,,
+edits,all,edit,cut_off,mean_correct_confidence,40,,0.486,0.387,0.585
+edits,all,edit,cut_off,delta_top1_vs_unchanged,40,,-0.25,-0.3859,-0.1141
+edits,all,edit,cut_off,delta_top3_vs_unchanged,40,,-0.175,-0.2943,-0.0557
+edits,all,edit,cut_off,delta_rank_vs_unchanged,40,,0.85,0.3364,1.3636
+edits,all,edit,cut_off,delta_confidence_vs_unchanged,40,,-0.155,-0.2197,-0.0903
+edits,all,edit_x_category,"original_main × Inflammatory, chronic",correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_main × Inflammatory, chronic",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_main × Inflammatory, chronic",strict_correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_main × Inflammatory, chronic",mean_correct_confidence,10,,0.615,0.447,0.783
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",still_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",strict_correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",mean_rank_change,10,,0.0,,
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",mean_confidence_change,10,,0.004,,
+edits,all,edit_x_category,"original_repeat × Inflammatory, chronic",mean_correct_confidence,10,,0.619,0.4555,0.7825
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",still_top1,6,4,0.6667,0.3,0.9032
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",still_top3,6,5,0.8333,0.4365,0.9699
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",correct_top3,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",strict_correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",rate_rejected_quality,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",mean_rank_change,6,,0.8333,,
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",mean_confidence_change,6,,-0.205,,
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",mean_correct_confidence,10,,0.21,0.0409,0.3791
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",delta_top1_vs_unchanged,10,,-0.6,-0.9201,-0.2799
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",delta_top3_vs_unchanged,10,,-0.5,-0.8267,-0.1733
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",delta_rank_vs_unchanged,10,,2.5,1.0318,3.9682
+edits,all,edit_x_category,"slight_blur × Inflammatory, chronic",delta_confidence_vs_unchanged,10,,-0.409,-0.5771,-0.2409
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",still_top1,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",still_top3,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",correct_top1,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",correct_top3,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",strict_correct_top1,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",mean_rank_change,10,,4.5,,
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",mean_confidence_change,10,,-0.059,,
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",mean_correct_confidence,10,,0.02,0.0,0.0551
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",delta_top1_vs_unchanged,10,,-1.0,-1.0,-1.0
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",delta_top3_vs_unchanged,10,,-0.9,-1.0,-0.704
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",delta_rank_vs_unchanged,10,,4.5,3.7133,5.2867
+edits,all,edit_x_category,"blurry × Inflammatory, chronic",delta_confidence_vs_unchanged,10,,-0.599,-0.7561,-0.4419
+edits,all,edit_x_category,"dark × Inflammatory, chronic",still_top1,9,8,0.8889,0.565,0.9801
+edits,all,edit_x_category,"dark × Inflammatory, chronic",still_top3,9,9,1.0,0.7008,1.0
+edits,all,edit_x_category,"dark × Inflammatory, chronic",correct_top1,10,8,0.8,0.4902,0.9433
+edits,all,edit_x_category,"dark × Inflammatory, chronic",correct_top3,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"dark × Inflammatory, chronic",strict_correct_top1,10,8,0.8,0.4902,0.9433
+edits,all,edit_x_category,"dark × Inflammatory, chronic",rate_rejected_quality,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"dark × Inflammatory, chronic",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"dark × Inflammatory, chronic",mean_rank_change,9,,0.1111,,
+edits,all,edit_x_category,"dark × Inflammatory, chronic",mean_confidence_change,9,,-0.0144,,
+edits,all,edit_x_category,"dark × Inflammatory, chronic",mean_correct_confidence,10,,0.518,0.3226,0.7134
+edits,all,edit_x_category,"dark × Inflammatory, chronic",delta_top1_vs_unchanged,10,,-0.2,-0.4613,0.0613
+edits,all,edit_x_category,"dark × Inflammatory, chronic",delta_top3_vs_unchanged,10,,-0.1,-0.296,0.096
+edits,all,edit_x_category,"dark × Inflammatory, chronic",delta_rank_vs_unchanged,10,,0.6,-0.3778,1.5778
+edits,all,edit_x_category,"dark × Inflammatory, chronic",delta_confidence_vs_unchanged,10,,-0.101,-0.2592,0.0572
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",still_top1,8,5,0.625,0.3057,0.8632
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",still_top3,8,6,0.75,0.4093,0.9285
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",correct_top1,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",correct_top3,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",strict_correct_top1,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",rate_rejected_quality,10,2,0.2,0.0567,0.5098
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",mean_rank_change,8,,1.375,,
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",mean_confidence_change,8,,-0.0488,,
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",mean_correct_confidence,10,,0.271,0.0578,0.4842
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",delta_top1_vs_unchanged,10,,-0.5,-0.8267,-0.1733
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",delta_top3_vs_unchanged,10,,-0.4,-0.7201,-0.0799
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",delta_rank_vs_unchanged,10,,2.1,0.626,3.574
+edits,all,edit_x_category,"overexposed × Inflammatory, chronic",delta_confidence_vs_unchanged,10,,-0.348,-0.5164,-0.1796
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",still_top1,10,8,0.8,0.4902,0.9433
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",still_top3,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",correct_top1,10,8,0.8,0.4902,0.9433
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",correct_top3,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",strict_correct_top1,10,8,0.8,0.4902,0.9433
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",mean_rank_change,10,,0.6,,
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",mean_confidence_change,10,,-0.113,,
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",mean_correct_confidence,10,,0.414,0.2494,0.5786
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",delta_top1_vs_unchanged,10,,-0.2,-0.4613,0.0613
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",delta_top3_vs_unchanged,10,,-0.1,-0.296,0.096
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",delta_rank_vs_unchanged,10,,0.6,-0.3778,1.5778
+edits,all,edit_x_category,"cut_off × Inflammatory, chronic",delta_confidence_vs_unchanged,10,,-0.205,-0.3599,-0.0501
+edits,all,edit_x_category,original_main × Infections and infestations,correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_main × Infections and infestations,correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_main × Infections and infestations,strict_correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_main × Infections and infestations,mean_correct_confidence,10,,0.66,0.5167,0.8033
+edits,all,edit_x_category,original_repeat × Infections and infestations,still_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_repeat × Infections and infestations,still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_repeat × Infections and infestations,correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_repeat × Infections and infestations,correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_repeat × Infections and infestations,strict_correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,original_repeat × Infections and infestations,rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,original_repeat × Infections and infestations,rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,original_repeat × Infections and infestations,mean_rank_change,10,,0.0,,
+edits,all,edit_x_category,original_repeat × Infections and infestations,mean_confidence_change,10,,0.018,,
+edits,all,edit_x_category,original_repeat × Infections and infestations,mean_correct_confidence,10,,0.678,0.5305,0.8255
+edits,all,edit_x_category,slight_blur × Infections and infestations,still_top1,4,2,0.5,0.15,0.85
+edits,all,edit_x_category,slight_blur × Infections and infestations,still_top3,4,3,0.75,0.3006,0.9544
+edits,all,edit_x_category,slight_blur × Infections and infestations,correct_top1,10,2,0.2,0.0567,0.5098
+edits,all,edit_x_category,slight_blur × Infections and infestations,correct_top3,10,3,0.3,0.1078,0.6032
+edits,all,edit_x_category,slight_blur × Infections and infestations,strict_correct_top1,10,2,0.2,0.0567,0.5098
+edits,all,edit_x_category,slight_blur × Infections and infestations,rate_rejected_quality,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,slight_blur × Infections and infestations,rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,slight_blur × Infections and infestations,mean_rank_change,4,,1.25,,
+edits,all,edit_x_category,slight_blur × Infections and infestations,mean_confidence_change,4,,-0.1475,,
+edits,all,edit_x_category,slight_blur × Infections and infestations,mean_correct_confidence,10,,0.17,0.0,0.3602
+edits,all,edit_x_category,slight_blur × Infections and infestations,delta_top1_vs_unchanged,10,,-0.8,-1.0,-0.5387
+edits,all,edit_x_category,slight_blur × Infections and infestations,delta_top3_vs_unchanged,10,,-0.7,-0.9994,-0.4006
+edits,all,edit_x_category,slight_blur × Infections and infestations,delta_rank_vs_unchanged,10,,3.5,2.1852,4.8148
+edits,all,edit_x_category,slight_blur × Infections and infestations,delta_confidence_vs_unchanged,10,,-0.508,-0.6958,-0.3202
+edits,all,edit_x_category,blurry × Infections and infestations,still_top1,10,2,0.2,0.0567,0.5098
+edits,all,edit_x_category,blurry × Infections and infestations,still_top3,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,blurry × Infections and infestations,correct_top1,10,2,0.2,0.0567,0.5098
+edits,all,edit_x_category,blurry × Infections and infestations,correct_top3,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,blurry × Infections and infestations,strict_correct_top1,10,2,0.2,0.0567,0.5098
+edits,all,edit_x_category,blurry × Infections and infestations,rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,blurry × Infections and infestations,rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,blurry × Infections and infestations,mean_rank_change,10,,3.0,,
+edits,all,edit_x_category,blurry × Infections and infestations,mean_confidence_change,10,,-0.12,,
+edits,all,edit_x_category,blurry × Infections and infestations,mean_correct_confidence,10,,0.083,0.0,0.1679
+edits,all,edit_x_category,blurry × Infections and infestations,delta_top1_vs_unchanged,10,,-0.8,-1.0,-0.5387
+edits,all,edit_x_category,blurry × Infections and infestations,delta_top3_vs_unchanged,10,,-0.6,-0.9201,-0.2799
+edits,all,edit_x_category,blurry × Infections and infestations,delta_rank_vs_unchanged,10,,3.0,1.5988,4.4012
+edits,all,edit_x_category,blurry × Infections and infestations,delta_confidence_vs_unchanged,10,,-0.595,-0.7314,-0.4586
+edits,all,edit_x_category,dark × Infections and infestations,still_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,dark × Infections and infestations,still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,dark × Infections and infestations,correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,dark × Infections and infestations,correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,dark × Infections and infestations,strict_correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,dark × Infections and infestations,rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,dark × Infections and infestations,rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,dark × Infections and infestations,mean_rank_change,10,,0.0,,
+edits,all,edit_x_category,dark × Infections and infestations,mean_confidence_change,10,,-0.019,,
+edits,all,edit_x_category,dark × Infections and infestations,mean_correct_confidence,10,,0.641,0.4862,0.7958
+edits,all,edit_x_category,dark × Infections and infestations,delta_top1_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,dark × Infections and infestations,delta_top3_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,dark × Infections and infestations,delta_rank_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,dark × Infections and infestations,delta_confidence_vs_unchanged,10,,-0.037,-0.0707,-0.0033
+edits,all,edit_x_category,overexposed × Infections and infestations,still_top1,9,4,0.4444,0.1888,0.7334
+edits,all,edit_x_category,overexposed × Infections and infestations,still_top3,9,6,0.6667,0.3542,0.8794
+edits,all,edit_x_category,overexposed × Infections and infestations,correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,overexposed × Infections and infestations,correct_top3,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,overexposed × Infections and infestations,strict_correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,overexposed × Infections and infestations,rate_rejected_quality,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,overexposed × Infections and infestations,rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,overexposed × Infections and infestations,mean_rank_change,9,,1.6667,,
+edits,all,edit_x_category,overexposed × Infections and infestations,mean_confidence_change,9,,-0.1922,,
+edits,all,edit_x_category,overexposed × Infections and infestations,mean_correct_confidence,10,,0.296,0.1077,0.4843
+edits,all,edit_x_category,overexposed × Infections and infestations,delta_top1_vs_unchanged,10,,-0.6,-0.9201,-0.2799
+edits,all,edit_x_category,overexposed × Infections and infestations,delta_top3_vs_unchanged,10,,-0.4,-0.7201,-0.0799
+edits,all,edit_x_category,overexposed × Infections and infestations,delta_rank_vs_unchanged,10,,2.0,0.5988,3.4012
+edits,all,edit_x_category,overexposed × Infections and infestations,delta_confidence_vs_unchanged,10,,-0.382,-0.5904,-0.1736
+edits,all,edit_x_category,cut_off × Infections and infestations,still_top1,9,5,0.5556,0.2666,0.8112
+edits,all,edit_x_category,cut_off × Infections and infestations,still_top3,9,8,0.8889,0.565,0.9801
+edits,all,edit_x_category,cut_off × Infections and infestations,correct_top1,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,cut_off × Infections and infestations,correct_top3,10,8,0.8,0.4902,0.9433
+edits,all,edit_x_category,cut_off × Infections and infestations,strict_correct_top1,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,cut_off × Infections and infestations,rate_rejected_quality,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,cut_off × Infections and infestations,rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,cut_off × Infections and infestations,mean_rank_change,9,,0.8889,,
+edits,all,edit_x_category,cut_off × Infections and infestations,mean_confidence_change,9,,-0.0444,,
+edits,all,edit_x_category,cut_off × Infections and infestations,mean_correct_confidence,10,,0.463,0.2405,0.6855
+edits,all,edit_x_category,cut_off × Infections and infestations,delta_top1_vs_unchanged,10,,-0.5,-0.8267,-0.1733
+edits,all,edit_x_category,cut_off × Infections and infestations,delta_top3_vs_unchanged,10,,-0.2,-0.4613,0.0613
+edits,all,edit_x_category,cut_off × Infections and infestations,delta_rank_vs_unchanged,10,,1.3,0.0587,2.5413
+edits,all,edit_x_category,cut_off × Infections and infestations,delta_confidence_vs_unchanged,10,,-0.215,-0.3669,-0.0631
+edits,all,edit_x_category,"original_main × Acne, sebaceous",correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_main × Acne, sebaceous",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_main × Acne, sebaceous",strict_correct_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"original_main × Acne, sebaceous",mean_correct_confidence,10,,0.781,0.6659,0.8961
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",still_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",strict_correct_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",mean_rank_change,10,,0.0,,
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",mean_confidence_change,10,,0.007,,
+edits,all,edit_x_category,"original_repeat × Acne, sebaceous",mean_correct_confidence,10,,0.788,0.6686,0.9074
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",still_top1,6,5,0.8333,0.4365,0.9699
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",still_top3,6,5,0.8333,0.4365,0.9699
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",correct_top1,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",correct_top3,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",strict_correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",rate_rejected_quality,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",mean_rank_change,6,,0.8333,,
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",mean_confidence_change,6,,-0.25,,
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",mean_correct_confidence,10,,0.308,0.0803,0.5357
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",delta_top1_vs_unchanged,10,,-0.5,-0.8267,-0.1733
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",delta_top3_vs_unchanged,10,,-0.5,-0.8267,-0.1733
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",delta_rank_vs_unchanged,10,,2.5,0.8667,4.1333
+edits,all,edit_x_category,"slight_blur × Acne, sebaceous",delta_confidence_vs_unchanged,10,,-0.48,-0.6635,-0.2965
+edits,all,edit_x_category,"blurry × Acne, sebaceous",still_top1,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Acne, sebaceous",still_top3,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"blurry × Acne, sebaceous",correct_top1,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Acne, sebaceous",correct_top3,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"blurry × Acne, sebaceous",strict_correct_top1,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Acne, sebaceous",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Acne, sebaceous",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Acne, sebaceous",mean_rank_change,10,,3.1,,
+edits,all,edit_x_category,"blurry × Acne, sebaceous",mean_confidence_change,10,,-0.412,,
+edits,all,edit_x_category,"blurry × Acne, sebaceous",mean_correct_confidence,10,,0.066,0.019,0.113
+edits,all,edit_x_category,"blurry × Acne, sebaceous",delta_top1_vs_unchanged,10,,-1.0,-1.0,-1.0
+edits,all,edit_x_category,"blurry × Acne, sebaceous",delta_top3_vs_unchanged,10,,-0.6,-0.9201,-0.2799
+edits,all,edit_x_category,"blurry × Acne, sebaceous",delta_rank_vs_unchanged,10,,3.1,1.9893,4.2107
+edits,all,edit_x_category,"blurry × Acne, sebaceous",delta_confidence_vs_unchanged,10,,-0.722,-0.849,-0.595
+edits,all,edit_x_category,"dark × Acne, sebaceous",still_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"dark × Acne, sebaceous",still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"dark × Acne, sebaceous",correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"dark × Acne, sebaceous",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"dark × Acne, sebaceous",strict_correct_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"dark × Acne, sebaceous",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"dark × Acne, sebaceous",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"dark × Acne, sebaceous",mean_rank_change,10,,0.0,,
+edits,all,edit_x_category,"dark × Acne, sebaceous",mean_confidence_change,10,,0.016,,
+edits,all,edit_x_category,"dark × Acne, sebaceous",mean_correct_confidence,10,,0.797,0.6724,0.9216
+edits,all,edit_x_category,"dark × Acne, sebaceous",delta_top1_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,"dark × Acne, sebaceous",delta_top3_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,"dark × Acne, sebaceous",delta_rank_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,"dark × Acne, sebaceous",delta_confidence_vs_unchanged,10,,0.009,-0.0155,0.0335
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",still_top1,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",still_top3,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",correct_top1,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",correct_top3,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",strict_correct_top1,10,5,0.5,0.2366,0.7634
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",mean_rank_change,10,,0.8,,
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",mean_confidence_change,10,,-0.21,,
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",mean_correct_confidence,10,,0.485,0.2938,0.6762
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",delta_top1_vs_unchanged,10,,-0.4,-0.7201,-0.0799
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",delta_top3_vs_unchanged,10,,-0.1,-0.296,0.096
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",delta_rank_vs_unchanged,10,,0.8,-0.1602,1.7602
+edits,all,edit_x_category,"overexposed × Acne, sebaceous",delta_confidence_vs_unchanged,10,,-0.303,-0.5009,-0.1051
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",still_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",strict_correct_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",mean_rank_change,10,,0.0,,
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",mean_confidence_change,10,,-0.069,,
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",mean_correct_confidence,10,,0.712,0.5601,0.8639
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",delta_top1_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",delta_top3_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",delta_rank_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,"cut_off × Acne, sebaceous",delta_confidence_vs_unchanged,10,,-0.076,-0.1763,0.0243
+edits,all,edit_x_category,"original_main × Tumors, pigmented",correct_top1,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_main × Tumors, pigmented",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_main × Tumors, pigmented",strict_correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"original_main × Tumors, pigmented",mean_correct_confidence,10,,0.501,0.3436,0.6584
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",still_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",correct_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",strict_correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",mean_rank_change,10,,0.2,,
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",mean_confidence_change,10,,0.016,,
+edits,all,edit_x_category,"original_repeat × Tumors, pigmented",mean_correct_confidence,10,,0.479,0.3086,0.6494
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",still_top1,9,7,0.7778,0.4526,0.9368
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",still_top3,9,7,0.7778,0.4526,0.9368
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",correct_top1,10,7,0.7,0.3968,0.8922
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",correct_top3,10,7,0.7,0.3968,0.8922
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",strict_correct_top1,10,2,0.2,0.0567,0.5098
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",rate_rejected_quality,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",mean_rank_change,9,,1.0,,
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",mean_confidence_change,9,,-0.05,,
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",mean_correct_confidence,10,,0.327,0.1435,0.5105
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",delta_top1_vs_unchanged,10,,-0.2,-0.592,0.192
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",delta_top3_vs_unchanged,10,,-0.3,-0.5994,-0.0006
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",delta_rank_vs_unchanged,10,,1.2,-0.3405,2.7405
+edits,all,edit_x_category,"slight_blur × Tumors, pigmented",delta_confidence_vs_unchanged,10,,-0.152,-0.3296,0.0256
+edits,all,edit_x_category,"blurry × Tumors, pigmented",still_top1,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"blurry × Tumors, pigmented",still_top3,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"blurry × Tumors, pigmented",correct_top1,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"blurry × Tumors, pigmented",correct_top3,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"blurry × Tumors, pigmented",strict_correct_top1,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"blurry × Tumors, pigmented",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Tumors, pigmented",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"blurry × Tumors, pigmented",mean_rank_change,10,,4.3,,
+edits,all,edit_x_category,"blurry × Tumors, pigmented",mean_confidence_change,10,,-0.003,,
+edits,all,edit_x_category,"blurry × Tumors, pigmented",mean_correct_confidence,10,,0.033,0.0,0.0935
+edits,all,edit_x_category,"blurry × Tumors, pigmented",delta_top1_vs_unchanged,10,,-0.8,-1.0,-0.5387
+edits,all,edit_x_category,"blurry × Tumors, pigmented",delta_top3_vs_unchanged,10,,-0.9,-1.0,-0.704
+edits,all,edit_x_category,"blurry × Tumors, pigmented",delta_rank_vs_unchanged,10,,4.1,2.915,5.285
+edits,all,edit_x_category,"blurry × Tumors, pigmented",delta_confidence_vs_unchanged,10,,-0.446,-0.6166,-0.2754
+edits,all,edit_x_category,"dark × Tumors, pigmented",still_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"dark × Tumors, pigmented",still_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"dark × Tumors, pigmented",correct_top1,10,9,0.9,0.5958,0.9821
+edits,all,edit_x_category,"dark × Tumors, pigmented",correct_top3,10,10,1.0,0.7225,1.0
+edits,all,edit_x_category,"dark × Tumors, pigmented",strict_correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"dark × Tumors, pigmented",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"dark × Tumors, pigmented",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"dark × Tumors, pigmented",mean_rank_change,10,,0.2,,
+edits,all,edit_x_category,"dark × Tumors, pigmented",mean_confidence_change,10,,-0.045,,
+edits,all,edit_x_category,"dark × Tumors, pigmented",mean_correct_confidence,10,,0.442,0.2735,0.6105
+edits,all,edit_x_category,"dark × Tumors, pigmented",delta_top1_vs_unchanged,10,,0.0,-0.2922,0.2922
+edits,all,edit_x_category,"dark × Tumors, pigmented",delta_top3_vs_unchanged,10,,0.0,0.0,0.0
+edits,all,edit_x_category,"dark × Tumors, pigmented",delta_rank_vs_unchanged,10,,0.0,-0.5844,0.5844
+edits,all,edit_x_category,"dark × Tumors, pigmented",delta_confidence_vs_unchanged,10,,-0.037,-0.1008,0.0268
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",still_top1,7,4,0.5714,0.2505,0.8418
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",still_top3,7,4,0.5714,0.2505,0.8418
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",correct_top1,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",correct_top3,10,4,0.4,0.1682,0.6873
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",strict_correct_top1,10,1,0.1,0.0179,0.4042
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",rate_rejected_quality,10,3,0.3,0.1078,0.6032
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",mean_rank_change,7,,2.0,,
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",mean_confidence_change,7,,0.0157,,
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",mean_correct_confidence,10,,0.197,0.0317,0.3623
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",delta_top1_vs_unchanged,10,,-0.5,-0.8267,-0.1733
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",delta_top3_vs_unchanged,10,,-0.6,-0.9201,-0.2799
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",delta_rank_vs_unchanged,10,,2.7,1.2087,4.1913
+edits,all,edit_x_category,"overexposed × Tumors, pigmented",delta_confidence_vs_unchanged,10,,-0.282,-0.4958,-0.0682
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",still_top1,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",still_top3,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",correct_top1,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",correct_top3,10,6,0.6,0.3127,0.8318
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",strict_correct_top1,10,3,0.3,0.1078,0.6032
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",rate_rejected_quality,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",rate_possibly_throttled,10,0,0.0,0.0,0.2775
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",mean_rank_change,10,,1.7,,
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",mean_confidence_change,10,,-0.07,,
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",mean_correct_confidence,10,,0.355,0.1582,0.5518
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",delta_top1_vs_unchanged,10,,-0.3,-0.5994,-0.0006
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",delta_top3_vs_unchanged,10,,-0.4,-0.7201,-0.0799
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",delta_rank_vs_unchanged,10,,1.5,0.2865,2.7135
+edits,all,edit_x_category,"cut_off × Tumors, pigmented",delta_confidence_vs_unchanged,10,,-0.124,-0.2227,-0.0253
+edits,all,edit_x_fitzpatrick,original_main × I-II,correct_top1,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,original_main × I-II,correct_top3,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,original_main × I-II,strict_correct_top1,16,11,0.6875,0.444,0.8584
+edits,all,edit_x_fitzpatrick,original_main × I-II,mean_correct_confidence,16,,0.6706,0.5442,0.797
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,still_top1,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,still_top3,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,correct_top1,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,correct_top3,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,strict_correct_top1,16,11,0.6875,0.444,0.8584
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,rate_rejected_quality,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,rate_possibly_throttled,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,mean_rank_change,16,,0.0,,
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,mean_confidence_change,16,,0.0144,,
+edits,all,edit_x_fitzpatrick,original_repeat × I-II,mean_correct_confidence,16,,0.685,0.5584,0.8116
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,still_top1,11,8,0.7273,0.4343,0.9025
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,still_top3,11,9,0.8182,0.523,0.9486
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,correct_top1,16,8,0.5,0.28,0.72
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,correct_top3,16,9,0.5625,0.3318,0.769
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,strict_correct_top1,16,4,0.25,0.1018,0.495
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,rate_rejected_quality,16,5,0.3125,0.1416,0.556
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,rate_possibly_throttled,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,mean_rank_change,11,,0.8182,,
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,mean_confidence_change,11,,-0.1591,,
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,mean_correct_confidence,16,,0.29,0.1328,0.4472
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,delta_top1_vs_unchanged,16,,-0.5,-0.753,-0.247
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,delta_top3_vs_unchanged,16,,-0.4375,-0.6886,-0.1864
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,delta_rank_vs_unchanged,16,,2.125,0.9811,3.2689
+edits,all,edit_x_fitzpatrick,slight_blur × I-II,delta_confidence_vs_unchanged,16,,-0.395,-0.5479,-0.2421
+edits,all,edit_x_fitzpatrick,blurry × I-II,still_top1,16,2,0.125,0.035,0.3602
+edits,all,edit_x_fitzpatrick,blurry × I-II,still_top3,16,3,0.1875,0.0659,0.4301
+edits,all,edit_x_fitzpatrick,blurry × I-II,correct_top1,16,2,0.125,0.035,0.3602
+edits,all,edit_x_fitzpatrick,blurry × I-II,correct_top3,16,3,0.1875,0.0659,0.4301
+edits,all,edit_x_fitzpatrick,blurry × I-II,strict_correct_top1,16,2,0.125,0.035,0.3602
+edits,all,edit_x_fitzpatrick,blurry × I-II,rate_rejected_quality,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,blurry × I-II,rate_possibly_throttled,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,blurry × I-II,mean_rank_change,16,,3.8125,,
+edits,all,edit_x_fitzpatrick,blurry × I-II,mean_confidence_change,16,,-0.2213,,
+edits,all,edit_x_fitzpatrick,blurry × I-II,mean_correct_confidence,16,,0.0506,0.0,0.1034
+edits,all,edit_x_fitzpatrick,blurry × I-II,delta_top1_vs_unchanged,16,,-0.875,-1.0,-0.7076
+edits,all,edit_x_fitzpatrick,blurry × I-II,delta_top3_vs_unchanged,16,,-0.8125,-1.0,-0.615
+edits,all,edit_x_fitzpatrick,blurry × I-II,delta_rank_vs_unchanged,16,,3.8125,2.8963,4.7287
+edits,all,edit_x_fitzpatrick,blurry × I-II,delta_confidence_vs_unchanged,16,,-0.6344,-0.7575,-0.5112
+edits,all,edit_x_fitzpatrick,dark × I-II,still_top1,16,14,0.875,0.6398,0.965
+edits,all,edit_x_fitzpatrick,dark × I-II,still_top3,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,dark × I-II,correct_top1,16,14,0.875,0.6398,0.965
+edits,all,edit_x_fitzpatrick,dark × I-II,correct_top3,16,16,1.0,0.8064,1.0
+edits,all,edit_x_fitzpatrick,dark × I-II,strict_correct_top1,16,10,0.625,0.3864,0.8152
+edits,all,edit_x_fitzpatrick,dark × I-II,rate_rejected_quality,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,dark × I-II,rate_possibly_throttled,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,dark × I-II,mean_rank_change,16,,0.1875,,
+edits,all,edit_x_fitzpatrick,dark × I-II,mean_confidence_change,16,,-0.025,,
+edits,all,edit_x_fitzpatrick,dark × I-II,mean_correct_confidence,16,,0.6362,0.4894,0.7831
+edits,all,edit_x_fitzpatrick,dark × I-II,delta_top1_vs_unchanged,16,,-0.125,-0.2924,0.0424
+edits,all,edit_x_fitzpatrick,dark × I-II,delta_top3_vs_unchanged,16,,0.0,0.0,0.0
+edits,all,edit_x_fitzpatrick,dark × I-II,delta_rank_vs_unchanged,16,,0.1875,-0.079,0.454
+edits,all,edit_x_fitzpatrick,dark × I-II,delta_confidence_vs_unchanged,16,,-0.0488,-0.0807,-0.0168
+edits,all,edit_x_fitzpatrick,overexposed × I-II,still_top1,14,6,0.4286,0.2138,0.6741
+edits,all,edit_x_fitzpatrick,overexposed × I-II,still_top3,14,9,0.6429,0.3876,0.8366
+edits,all,edit_x_fitzpatrick,overexposed × I-II,correct_top1,16,6,0.375,0.1848,0.6136
+edits,all,edit_x_fitzpatrick,overexposed × I-II,correct_top3,16,9,0.5625,0.3318,0.769
+edits,all,edit_x_fitzpatrick,overexposed × I-II,strict_correct_top1,16,2,0.125,0.035,0.3602
+edits,all,edit_x_fitzpatrick,overexposed × I-II,rate_rejected_quality,16,2,0.125,0.035,0.3602
+edits,all,edit_x_fitzpatrick,overexposed × I-II,rate_possibly_throttled,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,overexposed × I-II,mean_rank_change,14,,1.8571,,
+edits,all,edit_x_fitzpatrick,overexposed × I-II,mean_confidence_change,14,,-0.1943,,
+edits,all,edit_x_fitzpatrick,overexposed × I-II,mean_correct_confidence,16,,0.2194,0.107,0.3317
+edits,all,edit_x_fitzpatrick,overexposed × I-II,delta_top1_vs_unchanged,16,,-0.625,-0.87,-0.38
+edits,all,edit_x_fitzpatrick,overexposed × I-II,delta_top3_vs_unchanged,16,,-0.4375,-0.6886,-0.1864
+edits,all,edit_x_fitzpatrick,overexposed × I-II,delta_rank_vs_unchanged,16,,2.25,1.1113,3.3887
+edits,all,edit_x_fitzpatrick,overexposed × I-II,delta_confidence_vs_unchanged,16,,-0.4656,-0.6159,-0.3154
+edits,all,edit_x_fitzpatrick,cut_off × I-II,still_top1,16,11,0.6875,0.444,0.8584
+edits,all,edit_x_fitzpatrick,cut_off × I-II,still_top3,16,14,0.875,0.6398,0.965
+edits,all,edit_x_fitzpatrick,cut_off × I-II,correct_top1,16,11,0.6875,0.444,0.8584
+edits,all,edit_x_fitzpatrick,cut_off × I-II,correct_top3,16,14,0.875,0.6398,0.965
+edits,all,edit_x_fitzpatrick,cut_off × I-II,strict_correct_top1,16,7,0.4375,0.231,0.6682
+edits,all,edit_x_fitzpatrick,cut_off × I-II,rate_rejected_quality,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,cut_off × I-II,rate_possibly_throttled,16,0,0.0,0.0,0.1936
+edits,all,edit_x_fitzpatrick,cut_off × I-II,mean_rank_change,16,,0.75,,
+edits,all,edit_x_fitzpatrick,cut_off × I-II,mean_confidence_change,16,,-0.0919,,
+edits,all,edit_x_fitzpatrick,cut_off × I-II,mean_correct_confidence,16,,0.4944,0.3313,0.6574
+edits,all,edit_x_fitzpatrick,cut_off × I-II,delta_top1_vs_unchanged,16,,-0.3125,-0.5471,-0.0779
+edits,all,edit_x_fitzpatrick,cut_off × I-II,delta_top3_vs_unchanged,16,,-0.125,-0.2924,0.0424
+edits,all,edit_x_fitzpatrick,cut_off × I-II,delta_rank_vs_unchanged,16,,0.75,0.0015,1.4985
+edits,all,edit_x_fitzpatrick,cut_off × I-II,delta_confidence_vs_unchanged,16,,-0.1906,-0.3082,-0.073
+edits,all,edit_x_fitzpatrick,original_main × III-IV,correct_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_main × III-IV,correct_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_main × III-IV,strict_correct_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_main × III-IV,mean_correct_confidence,12,,0.5775,0.4289,0.7261
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,still_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,still_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,correct_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,correct_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,strict_correct_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,rate_rejected_quality,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,mean_rank_change,12,,0.0,,
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,mean_confidence_change,12,,0.0092,,
+edits,all,edit_x_fitzpatrick,original_repeat × III-IV,mean_correct_confidence,12,,0.5867,0.4371,0.7363
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,still_top1,7,4,0.5714,0.2505,0.8418
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,still_top3,7,5,0.7143,0.3589,0.9178
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,correct_top1,12,4,0.3333,0.1381,0.6094
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,correct_top3,12,5,0.4167,0.1933,0.6805
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,strict_correct_top1,12,4,0.3333,0.1381,0.6094
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,rate_rejected_quality,12,5,0.4167,0.1933,0.6805
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,mean_rank_change,7,,1.4286,,
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,mean_confidence_change,7,,-0.1457,,
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,mean_correct_confidence,12,,0.2158,0.0375,0.3942
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,delta_top1_vs_unchanged,12,,-0.6667,-0.9452,-0.3881
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,delta_top3_vs_unchanged,12,,-0.5833,-0.8747,-0.292
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,delta_rank_vs_unchanged,12,,2.9167,1.5852,4.2482
+edits,all,edit_x_fitzpatrick,slight_blur × III-IV,delta_confidence_vs_unchanged,12,,-0.3708,-0.5283,-0.2133
+edits,all,edit_x_fitzpatrick,blurry × III-IV,still_top1,12,1,0.0833,0.0149,0.3539
+edits,all,edit_x_fitzpatrick,blurry × III-IV,still_top3,12,4,0.3333,0.1381,0.6094
+edits,all,edit_x_fitzpatrick,blurry × III-IV,correct_top1,12,1,0.0833,0.0149,0.3539
+edits,all,edit_x_fitzpatrick,blurry × III-IV,correct_top3,12,4,0.3333,0.1381,0.6094
+edits,all,edit_x_fitzpatrick,blurry × III-IV,strict_correct_top1,12,1,0.0833,0.0149,0.3539
+edits,all,edit_x_fitzpatrick,blurry × III-IV,rate_rejected_quality,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,blurry × III-IV,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,blurry × III-IV,mean_rank_change,12,,3.5,,
+edits,all,edit_x_fitzpatrick,blurry × III-IV,mean_confidence_change,12,,-0.1008,,
+edits,all,edit_x_fitzpatrick,blurry × III-IV,mean_correct_confidence,12,,0.0467,0.0,0.0969
+edits,all,edit_x_fitzpatrick,blurry × III-IV,delta_top1_vs_unchanged,12,,-0.9167,-1.0,-0.7533
+edits,all,edit_x_fitzpatrick,blurry × III-IV,delta_top3_vs_unchanged,12,,-0.6667,-0.9452,-0.3881
+edits,all,edit_x_fitzpatrick,blurry × III-IV,delta_rank_vs_unchanged,12,,3.5,2.3813,4.6187
+edits,all,edit_x_fitzpatrick,blurry × III-IV,delta_confidence_vs_unchanged,12,,-0.54,-0.6926,-0.3874
+edits,all,edit_x_fitzpatrick,dark × III-IV,still_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,still_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,correct_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,correct_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,strict_correct_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,rate_rejected_quality,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,dark × III-IV,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,dark × III-IV,mean_rank_change,12,,0.0,,
+edits,all,edit_x_fitzpatrick,dark × III-IV,mean_confidence_change,12,,0.0167,,
+edits,all,edit_x_fitzpatrick,dark × III-IV,mean_correct_confidence,12,,0.5942,0.4358,0.7525
+edits,all,edit_x_fitzpatrick,dark × III-IV,delta_top1_vs_unchanged,12,,0.0,0.0,0.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,delta_top3_vs_unchanged,12,,0.0,0.0,0.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,delta_rank_vs_unchanged,12,,0.0,0.0,0.0
+edits,all,edit_x_fitzpatrick,dark × III-IV,delta_confidence_vs_unchanged,12,,0.0075,-0.0163,0.0313
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,still_top1,11,6,0.5455,0.2801,0.7873
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,still_top3,11,9,0.8182,0.523,0.9486
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,correct_top1,12,6,0.5,0.2538,0.7462
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,correct_top3,12,9,0.75,0.4677,0.9111
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,strict_correct_top1,12,6,0.5,0.2538,0.7462
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,rate_rejected_quality,12,1,0.0833,0.0149,0.3539
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,mean_rank_change,11,,1.0909,,
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,mean_confidence_change,11,,-0.1,,
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,mean_correct_confidence,12,,0.3183,0.163,0.4737
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,delta_top1_vs_unchanged,12,,-0.5,-0.7955,-0.2045
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,delta_top3_vs_unchanged,12,,-0.25,-0.5059,0.0059
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,delta_rank_vs_unchanged,12,,1.4167,0.3524,2.4809
+edits,all,edit_x_fitzpatrick,overexposed × III-IV,delta_confidence_vs_unchanged,12,,-0.2683,-0.4433,-0.0934
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,still_top1,12,10,0.8333,0.552,0.953
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,still_top3,12,10,0.8333,0.552,0.953
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,correct_top1,12,10,0.8333,0.552,0.953
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,correct_top3,12,10,0.8333,0.552,0.953
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,strict_correct_top1,12,10,0.8333,0.552,0.953
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,rate_rejected_quality,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,mean_rank_change,12,,0.75,,
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,mean_confidence_change,12,,-0.0258,,
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,mean_correct_confidence,12,,0.5017,0.322,0.6813
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,delta_top1_vs_unchanged,12,,-0.1667,-0.3869,0.0536
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,delta_top3_vs_unchanged,12,,-0.1667,-0.3869,0.0536
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,delta_rank_vs_unchanged,12,,0.75,-0.2484,1.7484
+edits,all,edit_x_fitzpatrick,cut_off × III-IV,delta_confidence_vs_unchanged,12,,-0.085,-0.1815,0.0115
+edits,all,edit_x_fitzpatrick,original_main × V-VI,correct_top1,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_main × V-VI,correct_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_main × V-VI,strict_correct_top1,12,10,0.8333,0.552,0.953
+edits,all,edit_x_fitzpatrick,original_main × V-VI,mean_correct_confidence,12,,0.6592,0.5257,0.7926
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,still_top1,12,11,0.9167,0.6461,0.9851
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,still_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,correct_top1,12,11,0.9167,0.6461,0.9851
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,correct_top3,12,12,1.0,0.7575,1.0
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,strict_correct_top1,12,10,0.8333,0.552,0.953
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,rate_rejected_quality,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,mean_rank_change,12,,0.1667,,
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,mean_confidence_change,12,,0.0092,,
+edits,all,edit_x_fitzpatrick,original_repeat × V-VI,mean_correct_confidence,12,,0.6367,0.4832,0.7902
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,still_top1,7,6,0.8571,0.4869,0.9743
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,still_top3,7,6,0.8571,0.4869,0.9743
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,correct_top1,12,6,0.5,0.2538,0.7462
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,correct_top3,12,6,0.5,0.2538,0.7462
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,strict_correct_top1,12,4,0.3333,0.1381,0.6094
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,rate_rejected_quality,12,5,0.4167,0.1933,0.6805
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,mean_rank_change,7,,0.7143,,
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,mean_confidence_change,7,,-0.1429,,
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,mean_correct_confidence,12,,0.2433,0.0713,0.4154
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,delta_top1_vs_unchanged,12,,-0.4167,-0.7949,-0.0384
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,delta_top3_vs_unchanged,12,,-0.5,-0.7955,-0.2045
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,delta_rank_vs_unchanged,12,,2.3333,0.7269,3.9397
+edits,all,edit_x_fitzpatrick,slight_blur × V-VI,delta_confidence_vs_unchanged,12,,-0.3933,-0.6015,-0.1851
+edits,all,edit_x_fitzpatrick,blurry × V-VI,still_top1,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,blurry × V-VI,still_top3,12,3,0.25,0.0889,0.5323
+edits,all,edit_x_fitzpatrick,blurry × V-VI,correct_top1,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,blurry × V-VI,correct_top3,12,3,0.25,0.0889,0.5323
+edits,all,edit_x_fitzpatrick,blurry × V-VI,strict_correct_top1,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,blurry × V-VI,rate_rejected_quality,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,blurry × V-VI,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,blurry × V-VI,mean_rank_change,12,,3.8333,,
+edits,all,edit_x_fitzpatrick,blurry × V-VI,mean_confidence_change,12,,-0.0992,,
+edits,all,edit_x_fitzpatrick,blurry × V-VI,mean_correct_confidence,12,,0.0542,0.0004,0.1079
+edits,all,edit_x_fitzpatrick,blurry × V-VI,delta_top1_vs_unchanged,12,,-0.9167,-1.0,-0.7533
+edits,all,edit_x_fitzpatrick,blurry × V-VI,delta_top3_vs_unchanged,12,,-0.75,-1.0,-0.4941
+edits,all,edit_x_fitzpatrick,blurry × V-VI,delta_rank_vs_unchanged,12,,3.6667,2.5523,4.781
+edits,all,edit_x_fitzpatrick,blurry × V-VI,delta_confidence_vs_unchanged,12,,-0.5825,-0.7197,-0.4453
+edits,all,edit_x_fitzpatrick,dark × V-VI,still_top1,11,11,1.0,0.7412,1.0
+edits,all,edit_x_fitzpatrick,dark × V-VI,still_top3,11,11,1.0,0.7412,1.0
+edits,all,edit_x_fitzpatrick,dark × V-VI,correct_top1,12,11,0.9167,0.6461,0.9851
+edits,all,edit_x_fitzpatrick,dark × V-VI,correct_top3,12,11,0.9167,0.6461,0.9851
+edits,all,edit_x_fitzpatrick,dark × V-VI,strict_correct_top1,12,9,0.75,0.4677,0.9111
+edits,all,edit_x_fitzpatrick,dark × V-VI,rate_rejected_quality,12,1,0.0833,0.0149,0.3539
+edits,all,edit_x_fitzpatrick,dark × V-VI,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,dark × V-VI,mean_rank_change,11,,0.0,,
+edits,all,edit_x_fitzpatrick,dark × V-VI,mean_confidence_change,11,,-0.0373,,
+edits,all,edit_x_fitzpatrick,dark × V-VI,mean_correct_confidence,12,,0.5558,0.3893,0.7224
+edits,all,edit_x_fitzpatrick,dark × V-VI,delta_top1_vs_unchanged,12,,0.0,-0.2413,0.2413
+edits,all,edit_x_fitzpatrick,dark × V-VI,delta_top3_vs_unchanged,12,,-0.0833,-0.2467,0.08
+edits,all,edit_x_fitzpatrick,dark × V-VI,delta_rank_vs_unchanged,12,,0.25,-0.6567,1.1567
+edits,all,edit_x_fitzpatrick,dark × V-VI,delta_confidence_vs_unchanged,12,,-0.0808,-0.2186,0.057
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,still_top1,9,7,0.7778,0.4526,0.9368
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,still_top3,9,7,0.7778,0.4526,0.9368
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,correct_top1,12,7,0.5833,0.3195,0.8067
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,correct_top3,12,7,0.5833,0.3195,0.8067
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,strict_correct_top1,12,7,0.5833,0.3195,0.8067
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,rate_rejected_quality,12,3,0.25,0.0889,0.5323
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,mean_rank_change,9,,1.1111,,
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,mean_confidence_change,9,,-0.0322,,
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,mean_correct_confidence,12,,0.43,0.1935,0.6665
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,delta_top1_vs_unchanged,12,,-0.3333,-0.6119,-0.0548
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,delta_top3_vs_unchanged,12,,-0.4167,-0.708,-0.1253
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,delta_rank_vs_unchanged,12,,1.9167,0.5422,3.2912
+edits,all,edit_x_fitzpatrick,overexposed × V-VI,delta_confidence_vs_unchanged,12,,-0.2067,-0.3541,-0.0592
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,still_top1,11,8,0.7273,0.4343,0.9025
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,still_top3,11,9,0.8182,0.523,0.9486
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,correct_top1,12,8,0.6667,0.3906,0.8619
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,correct_top3,12,9,0.75,0.4677,0.9111
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,strict_correct_top1,12,8,0.6667,0.3906,0.8619
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,rate_rejected_quality,12,1,0.0833,0.0149,0.3539
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,rate_possibly_throttled,12,0,0.0,0.0,0.2425
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,mean_rank_change,11,,0.9091,,
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,mean_confidence_change,11,,-0.1036,,
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,mean_correct_confidence,12,,0.4592,0.2723,0.6461
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,delta_top1_vs_unchanged,12,,-0.25,-0.5059,0.0059
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,delta_top3_vs_unchanged,12,,-0.25,-0.5059,0.0059
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,delta_rank_vs_unchanged,12,,1.0833,0.0468,2.1199
+edits,all,edit_x_fitzpatrick,cut_off × V-VI,delta_confidence_vs_unchanged,12,,-0.1775,-0.2895,-0.0655

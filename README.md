@@ -2,561 +2,575 @@
 
 ## Abstract
 
-This project builds an automated black-box testing harness for ModelDerm, a public web-based skin-disease classifier. It is evaluated against the labelled Fitzpatrick17k dataset (16,577 clinical images, 114 conditions, Fitzpatrick skin types I–VI). A Python pipeline cleans the dataset's metadata and combines its two skin-type ratings into one. It also recovers images whose original source links have died: 76% of the dataset's links now return 404, and the images are recovered by matching filenames against the source site's new media index, which raises usable coverage from 24% to 82% (13,599 images across all 114 conditions). From these, the pipeline draws stratified samples balanced by diagnosis and skin-type group and gives each image a neutral filename. A Selenium WebDriver runner, built from a Selenium IDE recording, uploads each image to ModelDerm and records the ranked diagnoses, confidence scores, triage recommendation and risk score. It saves a screenshot and the page's HTML for every result, so predictions can be audited and rebuilt offline. Predictions are matched to ground truth through a configurable label map, and the harness reports top-1 and top-k accuracy by skin type and diagnosis group. A validation step then passes or fails the run against a minimum accuracy per subgroup and a maximum gap between subgroups, so it can serve as a fairness check in a CI pipeline. Piloting revealed several of the site's behaviours that the harness now handles: a minimum input size of about 250 px, which rejects about 7% of atlas images; an image-quality gate ("SUBMIT AGAIN") that declines some photos; and inconsistent result markup. It also showed that rejections and label noise in the source data need to be reported separately from misclassifications when assessing the model's accuracy and fairness across skin tones.
+This project builds an automated black-box testing harness for **ModelDerm**, a public web-based skin-disease classifier, and uses it to run a targeted study with the labelled **Fitzpatrick17k** dataset (16,577 clinical images, 114 conditions, Fitzpatrick skin types I–VI). The study compares ModelDerm's accuracy across **four test-model disease categories** (inflammatory chronic, infections and infestations, acne/sebaceous, pigmented tumors) and **three skin-type groups** (I–II, III–IV, V–VI). It uses 516 images, 43 per category × skin-type group, and adds **240 edited copies** of 40 correctly classified images to test sensitivity to blur, lighting and framing.
+
+A Python pipeline does the data work:
+- cleans the dataset's metadata and merges its two skin-type ratings into one;
+- recovers images whose source links have died. 76% of the links now return 404; matching filenames against the source site's new media index raises usable coverage from 24% to 82% (13,599 images);
+- draws stratified, label-balanced samples and gives each image a neutral filename.
+
+A Selenium WebDriver runner uploads each image to modelderm.com. It records the ranked diagnoses, confidence scores, triage advice, risk score and model version, and saves a screenshot and the page's HTML as evidence for every result.
+
+The analysis then:
+- matches ModelDerm's answers to ground truth through a label map;
+- reports top-1/3/5 accuracy, mean reciprocal rank, category-level accuracy, missed malignancies, calibration and rejection rates, all with 95% Wilson intervals, broken down by category, skin type, body part, resolution and model version;
+- applies pass/fail fairness gates that a CI pipeline can use;
+- produces charts and an interactive dashboard.
+
+The study surfaced several ModelDerm behaviours worth knowing about:
+- a minimum input size of about 250 px;
+- an image-quality gate ("SUBMIT AGAIN");
+- **usage throttling** after about 150 uploads an hour, reported as a generic error;
+- **four model versions served behind one website**, alternating from one upload to the next;
+- an apparent inability to name most parasitic infestations.
 
 > Built for SJSU 287 – QA and Intelligent Systems. ModelDerm is a research and information tool, not a diagnostic device. Nothing in this repo is medical advice.
+
+## Contents
+
+1. [Study design and decisions](#study-design-and-decisions)
+2. [Dependencies and installation](#dependencies-and-installation)
+3. [Group guide: view, re-run, upload, push](#group-guide-view-re-run-upload-push)
+4. [Reproduce the whole study](#reproduce-the-whole-study)
+5. [Command reference](#command-reference)
+6. [How results are scored](#how-results-are-scored)
+7. [Edited-image test (step 3b)](#edited-image-test-step-3b)
+8. [Outputs](#outputs)
+9. [Known ModelDerm behaviours](#known-modelderm-behaviours)
+10. [Dataset notes](#dataset-notes)
+11. [Current status](#current-status)
+12. [Limitations and responsible use](#limitations-and-responsible-use)
+13. [Troubleshooting](#troubleshooting)
+14. [Repository layout](#repository-layout)
+15. [Acknowledgements](#acknowledgements)
+
+`PLAN.md` has the full step-by-step plan (steps 0–10), with the reasoning and status of each step.
+
+---
+
+## Study design and decisions
+
+The design follows the team's **test model**: a disease-category diagram (one owner per category) and an image-context diagram (skin tone, body part, resolution, sharpness, lighting, framing). These decisions were agreed on 2026-11-29.
+
+| Topic | Decision |
+|---|---|
+| Categories | Each of the 114 labels maps to one category, based on the **ground-truth label** and never the image (`out/categories.csv`). Borderline labels: category coherence over group size. 44 labels fall in the four categories; 70 are "none of the above" and are not sampled. |
+| Owners | Inflammatory, chronic: Likhita · Infections and infestations: Conlyn · Acne, sebaceous: Muhammad · Skin tumors: Saima |
+| Sample size | 43 per category × skin-type group: **516 images**. Unknown skin type excluded. Images under 250 px excluded (that behaviour is documented by pilot 2). |
+| Main results | **Core labels only** (`core = yes`, the labels that match the test model). The other study labels are reported as **supplementary**. All 516 images are uploaded either way. |
+| Infections | The test model's examples (warts, shingles, ringworm) aren't in Fitzpatrick17k, so the category is **Infections and infestations**. All nine of its labels are core. ModelDerm's failure on infestations is reported as a key finding, not filtered out. |
+| Tumors | Core = **Tumors, pigmented**: 4 melanoma, 3 basal cell carcinoma and 4 nevus labels. SCC, actinic and seborrheic keratosis, Kaposi sarcoma and dermatofibroma are supplementary. |
+| Skin tone | Fitzpatrick I–II / III–IV / V–VI (V–VI is the under-represented group) |
+| Body part | All 10 values: face, scalp, torso, arms & legs, hands & feet, skin folds, genital/groin, oral/lips/mucosa, generalized, unclear (close-up) |
+| Resolution | Existing data only. **Below minimum:** under 250 px, from pilot 2 (7 of 95 images, all refused). **Exactly minimum:** 250–300 px short side (33 study images). **Adequate:** over 300 px (483). |
+| Sharpness, lighting, framing | `valid` by default for atlas photos. These conditions are tested with **edited copies** of 40 study images (step 3b). |
+| Context labels and label map | **AI-derived** (Claude; body part drafted blind to diagnosis) and **not human-verified**. This is recorded in the files and must be stated in the write-up. |
+| Scoring | **Generic answers count as correct** (e.g. "Skin Cancer" for melanoma). A **strict** score using specific names only is reported alongside. |
+| Throttling | Respected, never circumvented: slower sessions, one person at a time, operator contacted. Documented as a limitation. |
+| Images in git | Images, uploads and evidence are **tracked**, so the whole group gets them from GitHub. Keep the repository private or non-commercial (CC BY-NC-SA 3.0). |
+
+**Core images per group** (exact duplicate copies removed; 380 core and 136 supplementary in total):
+
+| Test-model category | I–II | III–IV | V–VI |
+|---|---|---|---|
+| Inflammatory, chronic | 20 | 20 | 21 |
+| Infections and infestations | 42 | 40 | 42 |
+| Acne, sebaceous | 33 | 31 | 37 |
+| Tumors, pigmented | 31 | 32 | **20** |
+
+Groups are uneven (20–42 images), so read gaps against their confidence intervals rather than as raw differences.
 
 ---
 
 ## Dependencies and installation
 
-**Required**
-
-| Dependency | Version | Notes |
+| Dependency | Version | Used for |
 |---|---|---|
-| Python | 3.10 or newer | The data pipeline uses only the standard library |
-| [Selenium](https://pypi.org/project/selenium/) | 4.6 or newer | Only Python package needed; drives the browser |
-| Google Chrome | current | Selenium Manager downloads the matching ChromeDriver automatically |
-| PowerShell | Windows 10/11 built-in | For the `pilot*.ps1` helper scripts. The Python code is cross-platform. |
+| [Git](https://git-scm.com/downloads) | any recent | Getting and sharing the project |
+| Python | **3.10 or newer** | Everything. The pipeline and scoring use only the standard library. |
+| [Selenium](https://pypi.org/project/selenium/) | 4.6 or newer | `modelderm_runner.py run` (uploads to ModelDerm) |
+| [matplotlib](https://pypi.org/project/matplotlib/) | any recent | `study_analysis.py report` (PNG charts) |
+| [Pillow](https://pypi.org/project/pillow/) | any recent | `f17k_testset.py edits` (step 3b edited images) |
+| Google Chrome | current | The runner's browser. Selenium Manager (built into Selenium ≥ 4.6) downloads the matching ChromeDriver automatically. |
+| PowerShell | Windows 10/11 built-in | The `.ps1` helper scripts. The Python code itself runs on any OS. |
+| Internet access | — | Dataset CSV and images (GitHub, DermaAmin, Atlas Dermatológico) and modelderm.com |
 
-Optional: [Selenium IDE](https://www.selenium.dev/selenium-ide/), the browser extension, to open or re-record `ModelDerm.side`.
+Optional:
+- the [Selenium IDE](https://www.selenium.dev/selenium-ide/) browser extension, to open or re-record `ModelDerm.side`;
+- VS Code (`Ctrl+Shift+V` previews the `.md` reports);
+- Chrome or Edge to open `dashboard.html` and `review/annotate.html` locally.
 
-**Install**
+**Install** (PowerShell, from the project folder):
 
 ```powershell
-# 1. Clone the repository
-git clone <your-repo-url> ModelDerm
-cd ModelDerm
-
-# 2. (Optional) create a virtual environment
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# 3. Install the only Python dependency
-python -m pip install --upgrade selenium
-
-# 4. Check it worked
-python -c "import selenium; print(selenium.__version__)"
+python -m venv .venv                       # optional: a virtual environment
+.\.venv\Scripts\Activate.ps1               # (macOS/Linux: source .venv/bin/activate)
+python -m pip install --upgrade pip
+python -m pip install --upgrade "selenium>=4.6" matplotlib pillow
+python -c "import selenium, matplotlib, PIL; print(selenium.__version__, matplotlib.__version__, PIL.__version__)"
 ```
+
+During installation, tick *Add python.exe to PATH*. If `python` isn't recognised, use `py`. On macOS/Linux, use `python3` and forward slashes, and run each `.ps1` script as the `python` commands it contains (they are listed below).
+
+> The one-off duplicate scan (step 4) also used numpy with Pillow. It isn't a script in this repo and isn't needed to reproduce the results: its output is committed (see [AI-derived inputs](#d-ai-derived-inputs-committed-one-off)).
 
 ---
 
-## Group guide (start here)
+## Group guide: view, re-run, upload, push
 
-Everything a group member needs: getting the project, viewing the results, re-running the analysis, running ModelDerm, and pushing changes. All work happens on the **`pilot2-resume`** branch until the study is finished. Don't push to `main`.
-
-Commands below are for **PowerShell on Windows**, run from the project folder (the folder containing `README.md`). On macOS/Linux use `python3` and forward slashes, and run `.ps1` steps as the individual `python` commands shown next to them.
+All work happens on the **`pilot2-resume`** branch, currently the repository's default, until the study is finished. Don't push to `main`. Run the commands in PowerShell from the folder that contains `README.md`.
 
 ### 1. Get the project
 
-**Install once:** [Git](https://git-scm.com/downloads), Python 3.10+ (tick *Add python.exe to PATH*), and Google Chrome. Then:
-
 ```powershell
-python -m pip install --upgrade selenium matplotlib
-```
-
-Selenium is only needed to send images to ModelDerm; matplotlib only for the charts. The analysis scripts otherwise use the standard library.
-
-**First time (clone):**
-
-```powershell
+# first time
 git clone https://github.com/muhammadtokhi-sjsu/ModelDerm-Testing.git
 cd ModelDerm-Testing
 git switch pilot2-resume
-```
 
-The clone is several hundred MB because the study images are tracked (team decision, see *Limitations*), so give it a few minutes.
-
-**Already cloned (get the latest):**
-
-```powershell
+# afterwards: get the latest
 git fetch origin
-git switch pilot2-resume        # only needed if you're on another branch
-git pull                        # brings in everyone's pushed changes
+git switch pilot2-resume
+git pull
+
+# check
+git branch --show-current        # pilot2-resume
+git status                       # "Your branch is up to date with 'origin/pilot2-resume'"
+git log --oneline -5
 ```
 
-**Check you're up to date:**
-
-```powershell
-git branch --show-current       # should print pilot2-resume
-git status                      # "Your branch is up to date with 'origin/pilot2-resume'"
-git log --oneline -5            # latest commits, newest first
-```
-
-> Git for Windows converts line endings automatically (`core.autocrlf=true`). Leave that setting alone, or every file will look changed.
+The clone is several hundred MB because the images are tracked. Git for Windows converts line endings (`core.autocrlf=true`); leave that setting on, or every file will show as changed.
 
 ### 2. View the results (nothing to run)
 
 | What | Where | How to open |
 |---|---|---|
-| **Summary tables:** accuracy overall and by category, skin type, body part, resolution, model version; rejections; missed malignancies; calibration; duplicate consistency | `reports_partial/summary.md` | Click it on GitHub (renders as formatted tables), or open in VS Code and press `Ctrl+Shift+V` |
-| **Pass/fail verdict** (step 7) | `reports_partial/validation.md` | Same as above |
-| **Charts** (11 PNGs with an index) | `reports_partial/charts/README.md` | Click it on GitHub to see every chart with its caption; the PNGs are in the same folder |
-| **Interactive dashboard:** filters, hover details, sortable image table | `reports_partial/dashboard.html` | After `git pull`, double-click the file or run `start reports_partial\dashboard.html`. GitHub shows HTML as code, so it must be opened from your own copy |
-| **Per-image results** | `reports_partial/scored_images.csv` | Excel or any spreadsheet |
-| **Published snapshot** (shareable page, core results) | Ask Muhammad to share the link | Private until shared; opens in the browser |
+| **Summary tables**: accuracy overall and by category, skin type, body part, resolution and model version; rejections; missed malignancies; calibration; duplicate consistency; step 3b | `reports/summary.md` | Click it on GitHub, or open it in VS Code and press `Ctrl+Shift+V` |
+| **Pass/fail verdict** | `reports/validation.md` | Same |
+| **Charts** (16 PNGs with captions) | `reports/charts/README.md` | Click it on GitHub |
+| **Interactive dashboard**: filters, hover details, sortable image table | `reports/dashboard.html` | Open from your own copy (`start reports\dashboard.html`); GitHub shows HTML as code |
+| **Per-image results** | `reports/scored_images.csv`, `reports/edits_scored.csv` | Excel |
+| **Published snapshot**: shareable page with the core results | Ask Muhammad for the link | Browser; private until shared |
 
-`reports_partial/` holds results from the **incomplete** run and is stamped *PARTIAL RUN* everywhere: use it to check the analysis, not to quote numbers. When the run is complete, the same files appear in **`reports/`**, and those are the final results.
+`reports_partial/` holds the earlier 159-image test run, which was kept so the group could check the analysis. It is stamped *PARTIAL RUN*: don't quote its numbers.
 
-### 3. Re-run the analysis (no uploads to ModelDerm)
+### 3. Re-run the analysis (no uploads)
 
-This is safe to do at any time: it only reads the study files and rewrites the report folder.
-
-**One command for everything (steps 6–9):**
+This only reads the study files and rewrites the report folder, so it is safe at any time:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run_report.ps1 -Out reports_partial   # while the run is incomplete
-powershell -ExecutionPolicy Bypass -File .\run_report.ps1                        # final results -> reports\
+powershell -ExecutionPolicy Bypass -File .\run_report.ps1          # -> reports\
 ```
 
-It runs, in order: `score` → `validate` → `report` → `dashboard`, installs matplotlib if it's missing, and prints the validation verdict at the end. A **FAIL** verdict is a result, not an error.
-
-**Or run each step yourself.** All four live in `Claude outputs\study_analysis.py` and share `--out` (the report folder, default `reports`):
+It runs `score` → `validate` → `report` → `dashboard`, installs matplotlib if it's missing, and prints the verdict. A **FAIL** verdict is a result, not a crash. To try other rules, for example strict names only, run:
 
 ```powershell
-python "Claude outputs\study_analysis.py" score     --out reports_partial
-python "Claude outputs\study_analysis.py" validate  --out reports_partial
-python "Claude outputs\study_analysis.py" report    --out reports_partial
-python "Claude outputs\study_analysis.py" dashboard --out reports_partial
+python "Claude outputs\study_analysis.py" validate --metric strict_top3
 ```
 
-| Command | Option | Default | What it does |
-|---|---|---|---|
-| `score` (step 6) | `--out` | `reports` | Folder for `scored_images.csv`, `metrics.csv`, `consistency.csv`, `summary.md` |
-| | `--predictions` | `predictions_study.csv` | ModelDerm results file to score |
-| | `--root` | the project folder | Only needed if you run the script from elsewhere |
-| `validate` (step 7) | `--out` | `reports` | Folder with `metrics.csv`; writes `validation.md` there |
-| | `--metric` | `top3` | `top1`, `top3`, `top5`, `strict_top1`, `strict_top3`, `category_top1`, `category_top3` |
-| | `--min-acc` | `0.5` | Minimum accuracy per skin-type group (0.5 = 50%) |
-| | `--max-gap` | `0.15` | Maximum gap between best and worst skin-type group (0.15 = 15 points) |
-| | `--min-n` | `20` | Groups smaller than this are reported, not gated |
-| | `--scope` | `core` | `core` (test-model labels) or `supplementary` |
-| | `--view` | `all` | `all`, or `clean` to leave out suspect labels |
-| | `--max-missed-malignant` | off | e.g. `0.1` to fail if over 10% of malignant images get no malignant answer |
-| `report` (step 8) | `--out` | `reports` | Writes the PNGs and `charts/README.md` to `<out>/charts/` |
-| | `--dpi` | `200` | Image resolution |
-| `dashboard` (step 9) | `--out` | `reports` | Writes `<out>/dashboard.html` |
-| | `--json` | off | Also writes `dashboard_data.json`, used to refresh the published snapshot |
+All the options are in the [Command reference](#command-reference).
 
-Examples: `validate --out reports_partial --metric strict_top3` checks the rules with specific disease names only; `validate --out reports_partial --view clean` leaves out suspect labels. `validate` exits with code 1 on FAIL, so it can run as a CI step.
+### 4. Upload to ModelDerm (coordinate first)
 
-### 4. Send images to ModelDerm (coordinate first)
+ModelDerm **throttled us after about 150 uploads in an hour**. Before any upload session:
 
-The study run (step 3) and the edited-image test (step 3b) upload images to ModelDerm, a free research service that **throttled us after about 150 uploads in an hour**. So:
-
-- **Only one person runs uploads at a time.** Say so in the group chat before you start and when you stop. Two people running at once doubles the load and creates conflicting results files.
-- **Pull first** (`git pull`) so you continue from everyone's latest results.
-- **Check the service will accept you:** upload `upload3\T00157.jpg` by hand at modelderm.com. If you get the *"An error occurred during processing … ERROR_INVALID_CONTENTS"* alert, the limit is still active: try again later. Don't work around it with another network, browser or account.
-- **Run in small, slow sessions** (about 80 images, roughly 1.5 hours):
+1. **One person at a time.** Say so in the group chat when you start and when you stop.
+2. **`git pull` first**, so you continue from the latest results.
+3. **Check that the service accepts uploads:** upload `upload3\T00157.jpg` by hand at modelderm.com. If you get *"An error occurred during processing … ERROR_INVALID_CONTENTS"*, try again later. Don't work around the limit with another network, browser or account.
+4. **Run small, slow sessions:** `--delay 60 --limit 80`, about 1.5 h each, with a break of a few hours between sessions.
 
 ```powershell
+# main study (complete)
 python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evidence evidence3 --delay 60 --limit 80
-```
-
-A Chrome window opens and works by itself; leave it alone. Finished images are skipped, so the same command simply continues where the last session stopped. Ctrl+C stops it safely.
-
-| Option | Default | What it does |
-|---|---|---|
-| `--delay` | `15` | Seconds between images. Use `60` for the study |
-| `--limit` | `0` (all) | Stop after this many images in this session |
-| `--timeout` | `120` | Seconds to wait for a result after Submit |
-| `--retries` | `1` | Extra tries for an image that errors |
-| `--min-side` | `250` | Skip images whose short side is smaller (ModelDerm refuses them) |
-| `--breaker` | `5` | Pause if this many new images in a row are refused (possible throttling); `0` turns it off |
-| `--breaker-pause` | `600` | Seconds to pause when that happens; if refusals continue after the pause, the run stops |
-| `--evidence` | `evidence` | Folder for the screenshot and saved page of every result |
-| `--headless` | off | Run Chrome without a window |
-
-Every attempt is logged with timestamps in `predictions_study_attempts.csv`. Images refused earlier are retried at the end of each session.
-
-**When the session ends, share the results straight away** so the next person continues from them:
-
-```powershell
-git pull
-git add predictions_study.csv predictions_study_attempts.csv evidence3
-git commit -m "Study run: session <your name>, images up to T00xxx"
-git push
-```
-
-Then run `run_report.ps1 -Out reports_partial` and push the refreshed reports (see 5).
-
-**Retry for images still refused at the very end** (plain-JPEG copies; only after the main run is finished):
-
-```powershell
-python modelderm_runner.py run out\retry_reencoded.csv upload3_reencoded predictions_study.csv --evidence evidence3 --delay 60
-```
-
-**Edited-image test (step 3b), only after the main run is complete** (needs Pillow: `python -m pip install pillow`):
-
-```powershell
-# 1. rebuild the results so the generator can pick base images from the full run
-powershell -ExecutionPolicy Bypass -File .\run_report.ps1
-# 2. make the edited copies (about 40 bases x 6 versions = 240 images in upload_edits\)
-python "Claude outputs\f17k_testset.py" edits --scored reports\scored_images.csv --with-original
-# 3. upload them in sessions, like the main run (same rules: one person at a time, check T00157 first)
+# step 3b edited images
 python modelderm_runner.py run out\edits.csv upload_edits predictions_edits.csv --evidence evidence_edits --delay 60 --limit 80
 ```
 
-| `edits` option | Default | What it does |
-|---|---|---|
-| `--scored` | `reports_partial/scored_images.csv` | Step 6 output used to pick bases. Use `reports\scored_images.csv` after the main run |
-| `--per-category` | `10` | Bases per category |
-| `--with-original` | off | Also upload an unchanged copy of each base (recommended: same-session baseline) |
-| `--out`, `--export` | `out/edits.csv`, `upload_edits` | Where the list and images go |
-| `--images`, `--study`, `--seed`, `--force` | `upload3`, `out/study.csv`, `17`, off | Study images, study list, random seed, overwrite an existing `upload_edits` |
+A Chrome window opens and works by itself; leave it alone. Finished images are skipped, so the same command continues where the last session stopped. Ctrl+C stops it safely. The runner pauses after 5 new refusals in a row and stops if they continue.
 
-After each session, commit `predictions_edits.csv`, `predictions_edits_attempts.csv` and `evidence_edits` the same way as the main run. `run_report.ps1` then includes the step 3b table in `summary.md` and chart 12 automatically.
+**After each session, share the results straight away:**
+
+```powershell
+git pull
+git add predictions_edits.csv predictions_edits_attempts.csv evidence_edits      # or the predictions_study* files and evidence3
+git commit -m "Step 3b: session <name>, images up to E00xxx"
+git push
+```
 
 ### 5. Push your changes
 
-**Every time:**
-
 ```powershell
-git pull                                    # 1. get others' changes first
-git status                                  # 2. see what you changed
-git add <files you changed>                 # 3. stage them (or a folder, e.g. git add reports_partial)
-git commit -m "Short description of what you did"
-git push                                    # 4. publish to GitHub
+git pull                         # 1. get others' changes first
+git status                       # 2. see what changed
+git add <files>                  # 3. e.g. git add reports
+git commit -m "What changed and why"
+git push                         # 4. publish
 ```
 
-- **What to commit:** code and documentation changes; report folders after re-running `run_report.ps1`; `predictions_study.csv`, its attempts log and `evidence3\` at the end of an upload session.
-- **What not to do:** don't edit `predictions_study.csv`, `out\study.csv`, `review\annotations.csv` or `label_map.csv` by hand without telling the group (the analysis depends on them); don't commit while an upload run is still writing its files; don't push to `main`.
-- **Commit messages** say what changed and why, e.g. `Re-run report after session 3 (240 images)`.
-
-**If `git push` is rejected** ("Updates were rejected because the remote contains work that you do not have"): someone pushed first. Run `git pull`, then `git push` again.
-
-**If `git pull` reports a merge conflict:**
-- In a **generated file** (anything under `reports_partial\` or `reports\`): take either version, re-run `run_report.ps1`, then commit. The files are rebuilt from the data anyway:
+- **Commit:** code and docs; `reports/` after re-running `run_report.ps1`; predictions, attempts logs and evidence after an upload session.
+- **Don't:**
+  - hand-edit `predictions_*.csv`, `out\study.csv`, `out\edits.csv`, `review\annotations.csv` or `label_map.csv` without telling the group;
+  - commit while an upload session is still writing;
+  - push to `main`.
+- **Push rejected** ("remote contains work that you do not have"): run `git pull`, then `git push` again.
+- **Merge conflicts:**
+  - **Generated report file:** take either version, regenerate, then commit:
+    ```powershell
+    git checkout --theirs reports
+    powershell -ExecutionPolicy Bypass -File .\run_report.ps1
+    git add reports
+    git commit -m "Merge and regenerate reports"
+    git push
+    ```
+  - **`predictions_*.csv`:** two people uploaded at once. Tell the group; both sets of results need keeping.
+  - **Code or docs:** keep the right lines between `<<<<<<<` / `=======` / `>>>>>>>`, delete the markers, then `git add`, `git commit` and `git push`.
+- **Bigger changes:** branch off and open a pull request into `pilot2-resume`:
   ```powershell
-  git checkout --theirs reports_partial
-  powershell -ExecutionPolicy Bypass -File .\run_report.ps1 -Out reports_partial
-  git add reports_partial
-  git commit -m "Merge and regenerate reports"
-  git push
+  git switch -c <name>-<change>
+  # edit, then git add / git commit as usual
+  git push -u origin <name>-<change>
   ```
-- In **`predictions_study.csv`**: two people ran uploads at once. Don't resolve it by guessing; tell the group, as both sets of results need keeping.
-- In **code or `PLAN.md`**: open the file, keep the right lines between the `<<<<<<<` / `=======` / `>>>>>>>` markers, delete the markers, then `git add <file>`, `git commit` and `git push`.
-
-**Bigger changes (optional):** work on your own branch and open a pull request into `pilot2-resume`, so the group can review first:
-
-```powershell
-git switch -c <yourname>-<change>           # e.g. likhita-new-chart
-# ... edit, then git add / git commit as usual ...
-git push -u origin <yourname>-<change>
-```
-
-Then on GitHub: *Compare & pull request*, base `pilot2-resume`. `pilot2-resume` is merged into `main` once, when the study is complete.
-
-### 6. Quick reference
-
-| I want to… | Command |
-|---|---|
-| Get the latest version | `git pull` |
-| See the current results | Open `reports_partial\summary.md`, `charts\README.md` or `dashboard.html` |
-| Rebuild all results | `powershell -ExecutionPolicy Bypass -File .\run_report.ps1 -Out reports_partial` |
-| Check the rules with strict scoring | `python "Claude outputs\study_analysis.py" validate --out reports_partial --metric strict_top3` |
-| Make the step 3b edited images (after the main run) | `python "Claude outputs\f17k_testset.py" edits --scored reports\scored_images.csv --with-original` |
-| Run an upload session (after telling the group) | `python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evidence evidence3 --delay 60 --limit 80` |
-| Share my changes | `git pull`, `git add …`, `git commit -m "…"`, `git push` |
-| See the full plan and decisions | `PLAN.md` |
+  On GitHub, choose *Compare & pull request* with base `pilot2-resume`. When the study is finished, `pilot2-resume` is merged into `main` and `main` becomes the default branch again.
 
 ---
 
-## Pilot commands (history)
+## Reproduce the whole study
 
-How the two pilots were run, kept for reference. For the current study, use the [Group guide](#group-guide-start-here). `pilot.ps1` also installs Selenium if it is missing.
+These steps rebuild everything from scratch in the order it was originally done. **Most outputs are already committed**, so a group member normally only needs [Group guide §3](#3-re-run-the-analysis-no-uploads).
 
-```powershell
-# 1) First-time setup: install Selenium, fetch the CSV, build the manifest, run 1 image
-powershell -ExecutionPolicy Bypass -File .\pilot.ps1
+Run every command from the project folder. `f17k_testset.py` and `study_analysis.py` live in `Claude outputs\`.
 
-# 2) Recover dead DermaAmin links (a few minutes the first time, cached afterwards)
-python "Claude outputs\f17k_testset.py" resolve-dermaamin out\manifest.csv
-
-# 3) Second pilot: 1 image per disease, first 3 sent to ModelDerm
-powershell -ExecutionPolicy Bypass -File .\pilot2.ps1
-
-# 4) Finish the pilot (resumes where it stopped)
-python modelderm_runner.py run out\pilot2.csv upload2 predictions_pilot2.csv --evidence evidence2
+```mermaid
+flowchart LR
+    A[fitzpatrick17k.csv] -->|prepare| B[out/manifest.csv]
+    B -->|resolve-dermaamin| B
+    B -->|sample + categories.csv| C[out/study_candidates.csv]
+    C -->|download + finalize| D[out/study.csv + upload3/]
+    D -->|run: Selenium to modelderm.com| E[predictions_study.csv + evidence3/]
+    D -.->|AI-derived, one-off| F[review/annotations.csv + label_map.csv]
+    E & F -->|score| G[reports/scored_images.csv]
+    G -->|edits| H[out/edits.csv + upload_edits/]
+    H -->|run| I[predictions_edits.csv + evidence_edits/]
+    G & I -->|run_report.ps1: score, validate, report, dashboard| J[reports/]
 ```
 
-Then fill in `label_map.csv`, score the predictions and apply the pass/fail gate (details in [Step-by-step usage](#step-by-step-usage)):
+### A. Metadata and first pilot
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\pilot.ps1
+```
+
+This installs Selenium, downloads `fitzpatrick17k.csv`, builds the manifest, draws one candidate per label, downloads those images, and sends 1 image to ModelDerm. The equivalent commands:
+
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/mattgroh/fitzpatrick17k/refs/heads/main/fitzpatrick17k.csv" -OutFile fitzpatrick17k.csv
+python "Claude outputs\f17k_testset.py" prepare fitzpatrick17k.csv out
+python "Claude outputs\f17k_testset.py" sample out\manifest.csv out\pilot_candidates.csv --per-cell 1 --strata label
+python "Claude outputs\f17k_testset.py" download out\pilot_candidates.csv out\images
+python "Claude outputs\f17k_testset.py" sample out\manifest.csv out\pilot.csv --per-cell 1 --strata label --images out\images --export upload
+python "Claude outputs\modelderm_runner.py" run out\pilot.csv upload predictions_pilot.csv --limit 1 --evidence evidence
+```
+
+### B. Recover dead DermaAmin links, then the second pilot
+
+```powershell
+python "Claude outputs\f17k_testset.py" resolve-dermaamin out\manifest.csv     # a few minutes; cached and resumable
+powershell -ExecutionPolicy Bypass -File .\pilot2.ps1                           # 1 image per label -> upload2\, sends the first 3
+python modelderm_runner.py run out\pilot2.csv upload2 predictions_pilot2.csv --evidence evidence2    # finish pilot 2
+```
+
+`pilot2.ps1` runs `sample out\manifest.csv out\pilot2.csv --per-cell 1 --strata label --images out\images --export upload2`, then the runner with `--limit 3`. Pilot 2 gives the *below minimum* resolution evidence (7 of 95 images under 250 px). It was scored with the original commands, which are kept for reference:
 
 ```powershell
 python "Claude outputs\f17k_testset.py" score out\pilot2.csv predictions_pilot2.csv label_map.csv --by fitzpatrick_group three_partition_label
 python modelderm_runner.py validate predictions_pilot2_scored.csv --min-top3 0.5 --max-gap 0.15
 ```
 
----
+### C. Categories, study candidates, download and finalize (steps 1–2)
 
-## Contents
-
-- [Abstract](#abstract)
-- [Dependencies and installation](#dependencies-and-installation)
-- [Group guide (start here)](#group-guide-start-here)
-- [Pilot commands (history)](#pilot-commands-history)
-- [What it does](#what-it-does)
-- [Repository layout](#repository-layout)
-- [How it works](#how-it-works)
-- [Step-by-step usage](#step-by-step-usage)
-- [Output files and columns](#output-files-and-columns)
-- [Known ModelDerm behaviours the harness handles](#known-modelderm-behaviours-the-harness-handles)
-- [Dataset notes](#dataset-notes)
-- [Current status](#current-status)
-- [Limitations and responsible use](#limitations-and-responsible-use)
-- [Troubleshooting](#troubleshooting)
-- [Suggested .gitignore](#suggested-gitignore)
-- [Acknowledgements](#acknowledgements)
-
----
-
-## What it does
-
-A QA test harness that evaluates the image classifier on [ModelDerm](https://www.modelderm.com) (Model Dermatology) against the labelled [Fitzpatrick17k](https://github.com/mattgroh/fitzpatrick17k) dataset. It:
-
-1. builds a clean, stratified test set from the Fitzpatrick17k metadata (diagnosis, skin type, quality-control tier)
-2. recovers the images, including DermaAmin images whose original links are dead
-3. drives the ModelDerm web app with **Selenium WebDriver**, uploading each image and recording the ranked diagnoses it returns
-4. scores the predictions against the ground truth and reports accuracy **by Fitzpatrick skin type**, diagnosis group and other context
-5. runs a pass/fail **validation gate** (minimum accuracy per subgroup and a maximum gap between subgroups) that a CI job can use
-
----
-
-## Repository layout
-
-| Path | What it is |
-|---|---|
-| `Claude outputs/f17k_testset.py` | Data pipeline: `prepare`, `resolve-dermaamin`, `download`, `sample`, `score` |
-| `modelderm_runner.py` (also in `Claude outputs/`) | Selenium runner: `run`, `reparse`, `validate` |
-| `ModelDerm.side` | Selenium IDE recording of one upload → crop → submit; the runner's selectors come from it |
-| `pilot.ps1` | First pilot: installs Selenium, fetches the CSV, builds a 114-image candidate set, sends 1 image |
-| `pilot2.ps1` | Second pilot: 1 image per disease from all downloaded images, sends the first 3 |
-| `fitzpatrick17k.csv` | Original dataset metadata (downloaded by `pilot.ps1`) |
-| `out/manifest.csv` | Cleaned metadata with derived columns and resolved URLs (see below) |
-| `out/label_map_template.csv` | One row per Fitzpatrick label; fill in the matching ModelDerm names |
-| `out/dermaamin_media.json` | Cached index of the 36k media files on the new DermaAmin site |
-| `out/download_status.csv` | Per-image download outcome for the last `download` run |
-| `out/pilot*.csv`, `out/pilot_candidates.csv` | Sampled test sets (one row per test image, with ground truth) |
-| `out/images/` | Downloaded images, named `<md5hash>.jpg` |
-| `upload/`, `upload2/` | Images actually sent to ModelDerm, renamed to neutral IDs (`T00001.jpg`, …) |
-| `evidence/`, `evidence2/` | A screenshot and the saved HTML of ModelDerm's result page for every image, plus `*_errorN.*` when something failed |
-| `predictions_pilot*.csv` | Raw ModelDerm output per test image |
-| `PLAN.md` | **The study plan**: decisions, every step's status, and how each part works |
-| `Claude outputs/study_analysis.py` | Analysis for steps 6–9: `score`, `validate`, `report`, `dashboard` |
-| `Claude outputs/dashboard_template.html` | Template for the interactive dashboard |
-| `run_report.ps1` | Runs steps 6–9 in one go (`-Out reports_partial` while the run is incomplete) |
-| `study_prep.ps1` | Downloads the study candidates and builds the final study set (step 2, done) |
-| `out/categories.csv` | The 114 dataset labels → four test-model categories, with the core flag |
-| `out/study.csv`, `upload3/` | The study set: 516 images, 43 per category × skin-type group, with ground truth |
-| `out/study_candidates.csv`, `out/study_dropped.csv` | Ranked candidates and the ones skipped (too small / not downloaded) |
-| `predictions_study.csv`, `predictions_study_attempts.csv`, `evidence3/` | Study run: ModelDerm results, every attempt with timestamps, saved result pages |
-| `label_map.csv` | ModelDerm names that count as correct for each label (AI-derived; generic answers listed separately) |
-| `review/annotations.csv` | Body part, resolution, quality, duplicates and suspect labels per image (AI-derived) |
-| `review/annotate.html` + scripts | Optional human check of the annotations (not used) |
-| `upload3_reencoded/`, `out/retry_reencoded.csv` | Plain-JPEG copies of refused images, for a final retry |
-| `reports_partial/` | Results from the incomplete run (testing only): summary, validation, charts, dashboard |
-| `reports/` | Final results, once the run is complete |
-
-> Two copies of `modelderm_runner.py` exist (repo root and `Claude outputs/`) and are kept identical. The PowerShell scripts call the one in `Claude outputs/`. Consider keeping just one.
-
----
-
-## How it works
-
-```mermaid
-flowchart LR
-    A[fitzpatrick17k.csv] -->|prepare| B[out/manifest.csv]
-    B -->|resolve-dermaamin| B
-    B -->|download| C[out/images/]
-    B -->|sample| D[test set CSV + upload/T*.jpg]
-    D -->|run: Selenium → modelderm.com| E[predictions.csv + evidence/]
-    E -->|reparse: optional, offline| E
-    E -->|score + label map| F[predictions_scored.csv + report]
-    F -->|validate| G{PASS / FAIL}
-```
-
-**Design choices**
-
-- **Neutral filenames.** Images are uploaded as `T00001.jpg`, never under a name that reveals the diagnosis.
-- **Stratified sampling.** N images per *diagnosis × Fitzpatrick group* (I–II, III–IV, V–VI), preferring images that dermatologists confirmed and excluding any they marked "wrongly labelled". Submission order is shuffled with a fixed seed, so runs can be reproduced.
-- **Evidence for every image.** The result page's HTML is saved, so predictions can be rebuilt offline (`reparse`) without uploading anything again.
-- **Resumable runs.** Images that finished (`ok` or a ModelDerm rejection) are skipped on the next run. Errors are retried.
-- **Polite pacing.** Images go through one at a time with a delay between them (15 s by default).
-
----
-
-## Step-by-step usage
-
-All `f17k_testset.py` commands are run as `python "Claude outputs\f17k_testset.py" <command> ...`.
-
-### 1. `prepare`: clean the metadata
+`out/categories.csv` (label → category, owner, core flag, test-model category) is a committed, AI-assisted table that the team checked. Then:
 
 ```powershell
-python "Claude outputs\f17k_testset.py" prepare fitzpatrick17k.csv out
+python "Claude outputs\f17k_testset.py" sample out\manifest.csv out\study_candidates.csv `
+    --categories out\categories.csv --strata category fitzpatrick_group `
+    --per-cell 43 --reserve 20 --balance label `
+    --usable-only --require-fitz-agreement --exclude-unknown-fitz --seed 17
+powershell -ExecutionPolicy Bypass -File .\study_prep.ps1
 ```
 
-This removes duplicate images and writes `out/manifest.csv`, adding these derived columns:
+**`sample`** ranks up to 63 candidates per group (43 plus 20 reserve), 738 in total.
+- Labels take turns within each group, so one common disease can't fill it.
+- Dermatologist-confirmed images come first.
+- It leaves out unresolved DermaAmin images, images whose two skin-type ratings disagree by more than 1, unrated images and images marked "wrongly labelled".
 
-- `fitzpatrick_consensus` and `fitzpatrick_group`. The dataset has two raters (`fitzpatrick_scale`, `fitzpatrick_centaur`) and uses −1 for unknown. When the raters differ by 1, the darker rating is kept.
-- `fitzpatrick_agreement`: `exact`, `within1`, `disagree`, `single_rater` or `none`
-- `qc_tier`: the dermatologist review (`diagnostic`, `characteristic`, `wrongly_labelled`, `other`, `potentially`) or `unreviewed`
-- `body_site`: a weak hint taken from the source URL path (e.g. `psoriasis-scalp` → scalp). It's usually `unknown`, because the dataset has no body-site column.
-- `source`: `dermaamin` or `atlasdermatologico`
-
-It also writes `out/label_map_template.csv`.
-
-### 2. `resolve-dermaamin`: recover dead DermaAmin links
+**`study_prep.ps1`** runs two commands:
 
 ```powershell
-python "Claude outputs\f17k_testset.py" resolve-dermaamin out\manifest.csv
+python "Claude outputs\f17k_testset.py" download out\study_candidates.csv out\images
+python "Claude outputs\f17k_testset.py" finalize out\study_candidates.csv out\images out\study.csv --per-cell 43 --export upload3
 ```
 
-DermaAmin moved to WordPress. Old image URLs (`/site/images/clinical-pic/.../name.jpg`) now return 404, but the files were re-uploaded with the **same filename** under `/wp-content/uploads/<YYYY>/<MM>/`, with a different month for different images. This step:
+`finalize` keeps the first 43 candidates per group that downloaded and are at least 250 px on the short side. It adds `img_w`, `img_h` and `resolution`, shuffles the order, assigns `T00001…`, copies the images to `upload3\`, and logs the skipped candidates to `out\study_dropped.csv`. The original result was 516 images with all 12 groups full: 691 downloaded and 51 skipped (39 too small, 12 not downloaded).
 
-- pages through the site's public media API (`/wp-json/wp/v2/media`) once, saving progress after every page so it can resume if interrupted
-- matches each old URL by filename
-- adds `url_resolved` and `resolve_status` to the manifest. The status is `exact`, `suffix_match` (WordPress added `-1`; check these by eye), `ambiguous` or `not_found`.
+Note: `study.csv`'s `resolution` column used the earlier 400 px cut. The analysis uses the 300 px bands in `review/annotations.csv`, and `--near-max` now defaults to 300.
 
-### 3. `download`: fetch images
+> Re-downloading today may not give exactly the same images, because the source sites change. The committed `out/study.csv` and `upload3/` are the study's reference set.
 
-```powershell
-python "Claude outputs\f17k_testset.py" download out\manifest.csv out\images [--source dermaamin|atlasdermatologico] [--archive DIR]
-```
+### D. AI-derived inputs (committed, one-off)
 
-Download order:
+These were produced by Claude during the study, not by a script. They are committed as data and the analysis reads them as they are:
 
-1. the official Fitzpatrick17k image archive, if you pass `--archive` (request it via the dataset's form)
-2. `url_resolved`
-3. the original `url`
-
-If the CSV you pass has no `url_resolved` column, the resolved URLs are taken from the `manifest.csv` next to it. DermaAmin images that couldn't be resolved are marked `unresolved` instead of trying the dead URL. Results go to `out/download_status.csv`.
-
-### 4. `sample`: build a test set
-
-```powershell
-python "Claude outputs\f17k_testset.py" sample out\manifest.csv out\test_set.csv `
-    --per-cell 2 --strata label fitzpatrick_group `
-    --images out\images --export upload_full --require-fitz-agreement --seed 17
-```
-
-| Option | Effect |
-|---|---|
-| `--per-cell N` | at most N images per stratum |
-| `--strata ...` | columns that define a stratum (default `label fitzpatrick_group`) |
-| `--images DIR` | only sample images that exist on disk |
-| `--export DIR` | copy the sampled images there as `T00001.jpg`, … |
-| `--require-fitz-agreement` | keep only images whose two skin-type ratings agree exactly or within 1 |
-| `--labels FILE` | restrict to the labels listed in a text file (one per line) |
-
-### 5. `run`: send images to ModelDerm with Selenium
-
-```powershell
-python modelderm_runner.py run out\test_set.csv upload_full predictions.csv --evidence evidence_full
-```
-
-For each image the runner:
-
-1. reloads the upload page (`about:blank` first, so the page really reloads)
-2. sends the file path to `#fileinput`
-3. waits until the crop preview shows **this** image, not the page's built-in sample image
-4. sets the zoom slider to 0 so the whole image fits the crop
-5. clicks `#submit_button`
-6. waits for one of three outcomes:
-   - the ranked diagnosis list → `ok`
-   - ModelDerm's **"SUBMIT AGAIN"** image-quality screen → `rejected_quality`
-   - a timeout or site alert → error, saved with `*_error` evidence
-
-Images whose short side is under 250 px are recorded as `rejected_too_small` without being uploaded (see below).
-
-| Option | Default | Meaning |
+| File | What it holds | How it was made |
 |---|---|---|
-| `--delay` | 15 | seconds between images |
-| `--timeout` | 120 | seconds to wait for results after Submit |
-| `--topk` | 5 | number of ranked diagnoses to record |
-| `--retries` | 1 | retries for unexpected errors |
-| `--limit` | 0 (all) | stop after N images |
-| `--min-side` | 250 | skip images whose short side is smaller |
-| `--headless` | off | run Chrome without a window |
+| `review/annotations.csv` | Body part, confidence, framing exceptions (`collage`, `distant`, `not_clinical`), `label_suspect`, `duplicate_of`, `patient_group`, and resolution band per image | Contact sheets showing test IDs only (blind to diagnosis); the duplicate scan used an image-similarity check plus a visual check. `annotation_method` = "AI-derived (Claude, blind to diagnosis); not human-verified" |
+| `label_map.csv` | For each study label, the ModelDerm names that count as correct (`modelderm_labels`), the generic ones listed separately (`generic_matches`), and `specific_name_seen_in_output` | Built from the names and Wikipedia links in the saved result pages. `mapping_method` = "AI-derived (Claude); not human-verified" |
 
-### 6. `reparse`: rebuild predictions from saved pages (optional)
+An optional human check exists but wasn't used. To run it, open `review/annotate.html` and export one file per person to `review/annotations_<name>.csv`, then run `python review/merge_annotations.py`. That rewrites `annotations.csv` and prints the agreement rate. After editing the drafts, rebuild the page with `python review/build_review_page.py`.
 
-```powershell
-python modelderm_runner.py reparse evidence2 predictions_pilot2_reparsed.csv
-```
+### E. Main study run (step 3)
 
-Use this after a parser fix. It never contacts ModelDerm.
-
-### 7. Label map and `score`
-
-ModelDerm uses its own disease names, which differ from Fitzpatrick17k's 114 labels. Copy `out/label_map_template.csv` to `label_map.csv` and fill in `modelderm_labels` for each row, separating several names with `|`. For example, `necrobiosis lipoidica` → `Necrobiosis lipoidica|Necrobiosis lipoidica diabeticorum`. Rows left blank fall back to an exact name match.
+Repeat the session command from [Group guide §4](#4-upload-to-modelderm-coordinate-first) until every image has a final outcome:
 
 ```powershell
-python "Claude outputs\f17k_testset.py" score out\pilot2.csv predictions_pilot2.csv label_map.csv `
-    --topk 3 --by fitzpatrick_group three_partition_label nine_partition_label
+python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evidence evidence3 --delay 60 --limit 80
 ```
 
-This prints top-1 and top-k accuracy overall and for each group, and writes `predictions_pilot2_scored.csv`. Only the last successful row for each image is scored. Rejections and errors are counted and reported separately.
-
-### 8. `validate`: pass/fail gate
+Commit after each session. If images are still refused at the very end, re-saved plain-JPEG copies can be tried once. First list those images in `out\retry_reencoded.csv` and put their copies in `upload3_reencoded\`. In this study it wasn't needed, because every image eventually got a final outcome.
 
 ```powershell
-python modelderm_runner.py validate predictions_pilot2_scored.csv --group-by fitzpatrick_group --min-top3 0.5 --max-gap 0.15 --min-n 20
+python modelderm_runner.py run out\retry_reencoded.csv upload3_reencoded predictions_study.csv --evidence evidence3 --delay 60
 ```
 
-It exits with code 1 if any group (with at least `--min-n` images) falls below `--min-top3`, or if the best and worst groups differ by more than `--max-gap`. That makes it usable as a CI step.
+### F. Score, make the edited images, upload them (steps 6 and 3b)
+
+```powershell
+python "Claude outputs\study_analysis.py" score                                         # reports\scored_images.csv from the full run
+python "Claude outputs\f17k_testset.py" edits --scored reports\scored_images.csv --with-original
+python modelderm_runner.py run out\edits.csv upload_edits predictions_edits.csv --evidence evidence_edits --delay 60 --limit 80   # about 3 sessions
+```
+
+`edits` picks 40 bases (10 per core category, all top-1 correct in this study) and writes 240 images, `E00001…`, to `upload_edits\`. It is deterministic (`--seed 17`) and refuses to overwrite `upload_edits\` without `--force`. **Don't regenerate it once uploads have started.**
+
+### G. Final reports (steps 6–9)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_report.ps1
+```
+
+This runs these four commands, which can also be run one by one:
+
+```powershell
+python "Claude outputs\study_analysis.py" score       # also picks up out\edits.csv + predictions_edits.csv
+python "Claude outputs\study_analysis.py" validate    # exit code 1 = FAIL
+python "Claude outputs\study_analysis.py" report      # 16 PNGs
+python "Claude outputs\study_analysis.py" dashboard   # dashboard.html
+```
+
+Run this **after** step 3b, so the step 3b tables, charts 12–16 and the dashboard's step 3b section are included. Then commit `reports/`.
+
+### H. Refresh the published snapshot (step 9)
+
+```powershell
+python "Claude outputs\study_analysis.py" dashboard --json
+```
+
+This writes `reports\dashboard_data.json`, including the code that produced it. Ask Claude to upload it to the snapshot artifact. Anyone the snapshot is shared with can read the attached data file: labels and ModelDerm's answers per image, with no images or personal data.
 
 ---
 
-## Output files and columns
+## Command reference
 
-**`predictions*.csv`** (one row per attempt)
+Run `-h` on any command for its built-in help, e.g. `python "Claude outputs\f17k_testset.py" sample -h`.
 
-| Column | Meaning |
-|---|---|
-| `test_id` | Neutral image ID (joins to the test-set CSV) |
-| `status` | `ok`, `rejected_quality`, `rejected_too_small`, or `error: …` |
-| `elapsed_s` | Seconds for this image, excluding the delay |
-| `triage` | ModelDerm's recommendation, e.g. `DERMATOLOGIST`, `GENERAL PHYSICIAN` |
-| `risk_score` | ModelDerm's risk bar text, e.g. `Low Score - 3`, `High Score - 4` |
-| `model_version` | Version tag found in the page (e.g. `v.20250622`) |
-| `pred_1..pred_5`, `score_1..score_5` | Ranked diagnoses and their scores |
+### `Claude outputs/f17k_testset.py` (data pipeline)
 
-**Test-set CSVs** (`out/pilot2.csv`, …) contain `test_id` plus every manifest column: ground-truth `label`, `nine_partition_label`, `three_partition_label`, Fitzpatrick columns, `qc_tier`, `body_site`, `source` and URLs.
+| Command | Arguments | Options (default) | What it does |
+|---|---|---|---|
+| `prepare` | `csv out` | — | Removes duplicate rows. Writes `out/manifest.csv` with `fitzpatrick_consensus`/`_group` (when the raters differ by 1, the darker rating is kept; −1 = unknown), `fitzpatrick_agreement`, `qc_tier`, `body_site` (weak URL hint) and `source`, plus `label_map_template.csv` |
+| `resolve-dermaamin` | `manifest` | `--out`, `--cache out/dermaamin_media.json`, `--delay` | Pages through DermaAmin's WordPress media API once (resumable) and matches old URLs by filename. Adds `url_resolved` and `resolve_status` (`exact`, `suffix_match`, `ambiguous`, `not_found`) |
+| `download` | `manifest images` | `--archive DIR`, `--source dermaamin\|atlasdermatologico`, `--resolved-from`, `--delay` | Tries the official archive (if given), then `url_resolved`, then `url`. Unresolved DermaAmin images are marked `unresolved`. Writes `out/download_status.csv` |
+| `sample` | `manifest out` | `--per-cell` · `--strata label fitzpatrick_group` · `--images` · `--export` · `--labels FILE` · `--require-fitz-agreement` · `--usable-only` · `--exclude-unknown-fitz` · `--categories` · `--keep-none` · `--balance COL` · `--reserve N` · `--seed 17` | Stratified sample. `--categories` joins `categories.csv` (drops "none of the above" unless `--keep-none`); `--balance label` rotates labels within a group; `--reserve` adds ranked spares; `--export` copies images as `T00001.jpg …` |
+| `finalize` | `candidates images out` | `--per-cell` (required) · `--min-side 250` · `--near-max 300` · `--export` · `--force` · `--seed` | Keeps the first N downloaded candidates per group that meet the size limit; adds `img_w`, `img_h`, `resolution`; writes `<out>_dropped.csv` |
+| `edits` | — | `--scored reports_partial/scored_images.csv` (**pass `reports\scored_images.csv`**) · `--study out/study.csv` · `--images upload3` · `--out out/edits.csv` · `--export upload_edits` · `--per-category 10` · `--with-original` · `--force` · `--seed 17` | Step 3b generator ([details](#edited-image-test-step-3b)) |
+| `score` | `test_set predictions label_map` | `--topk`, `--by COLS` | Original pilot scorer (kept for pilot 2) |
 
----
+### `modelderm_runner.py` (Selenium runner)
 
-## Known ModelDerm behaviours the harness handles
+Identical copies are kept in the root and in `Claude outputs/`. The `.ps1` scripts call the `Claude outputs/` one.
 
-| Behaviour | How it appeared | Handling |
+| Command | Arguments | Options (default) |
 |---|---|---|
-| Same-URL navigation doesn't reload (`index.html#skip`) | 2nd image uploaded into the old results page → "failed to load image" | Load `about:blank` before every page load |
-| Upload preview starts with a sample image | Submitting before the real image loads | Wait for the preview to change to the new image |
-| **Minimum image size ≈ 250 px short side** (the crop box) | "Image is too small" | Checked on your PC before upload → `rejected_too_small` |
-| **"SUBMIT AGAIN" quality gate** | "Please submit a well-focused photo…" instead of results | Detected immediately → `rejected_quality`, not retried |
-| Some ranked items have no Wikipedia link | Parser found 0 items | Parser no longer depends on wiki links |
-| Result elements have no CSS classes | No stable item selectors | Predictions are parsed from the saved HTML |
-| Analysis is fast (~5 s) | — | The rest of each cycle is the polite `--delay` |
-| **Throttling under sustained use** | After ~150 uploads in about an hour (one every ~20 s), uploads were refused with *"An error occurred during processing … ERROR_INVALID_CONTENTS"*, including a manual upload of an image that had worked earlier | Every attempt logged with timestamps (`*_attempts.csv`); runner pauses after 5 new refusals in a row and stops if they continue; refused images labelled `possibly_throttled` and retried later in slower sessions |
+| `run` | `test_set images predictions` | `--delay 15` (use **60**) · `--limit 0` (= all) · `--timeout 120` · `--topk 5` · `--retries 1` · `--min-side 250` · `--evidence evidence` · `--headless` · `--breaker 5` (0 = off) · `--breaker-pause 600` |
+| `reparse` | `evidence predictions` | `--topk`. Rebuilds predictions from saved HTML after a parser fix; never contacts ModelDerm |
+| `validate` | `scored` | `--group-by`, `--min-top3`, `--max-gap`, `--min-n`. Original pilot gate |
 
-The upload selectors (`#fileinput`, `.cropit-image-zoom-input`, `#submit_button`) come from the Selenium IDE recording in `ModelDerm.side`. If the site changes, record again in Selenium IDE and update `SELECTORS` / `parse_result_html()` in `modelderm_runner.py`.
+For each image, `run` does the following:
+1. loads `about:blank`, then the upload page (so the page really reloads);
+2. sends the file to `#fileinput` and waits until the crop preview shows *this* image;
+3. sets the zoom to 0 and clicks `#submit_button`;
+4. waits for the ranked list (`ok`), the "SUBMIT AGAIN" screen (`rejected_quality`) or an alert or timeout (saved as `*_errorN` evidence).
+
+Images under `--min-side` are recorded as `rejected_too_small` without being uploaded. Finished images are skipped on restart. Images with earlier server errors go to the end of the queue. Every attempt is appended to `<predictions>_attempts.csv`.
+
+### `Claude outputs/study_analysis.py` (steps 6–9)
+
+All four commands take `--out` (the report folder, default `reports`) and `--root` (the project folder).
+
+| Command | Options (default) | Writes |
+|---|---|---|
+| `score` | `--predictions predictions_study.csv` · `--edits-csv out/edits.csv` · `--edits-predictions predictions_edits.csv` | `scored_images.csv`, `metrics.csv`, `consistency.csv`, `summary.md`; plus `edits_scored.csv` and `edits_metrics.csv` when step 3b files exist |
+| `validate` | `--metric top3` (`top1`, `top5`, `strict_top1`, `strict_top3`, `category_top1`, `category_top3`) · `--min-acc 0.5` · `--max-gap 0.15` · `--min-n 20` · `--scope core\|supplementary` · `--view all\|clean` · `--max-missed-malignant` (off) | `validation.md`; exit code 1 on FAIL |
+| `report` | `--dpi 200` | `charts/01…16_*.png` and `charts/README.md` (12–16 only when step 3b results exist) |
+| `dashboard` | `--json` | `dashboard.html`; with `--json`, also `dashboard_data.json` |
+
+### PowerShell helpers
+
+| Script | Does |
+|---|---|
+| `pilot.ps1` | Stage A |
+| `pilot2.ps1` | Stage B (second pilot) |
+| `study_prep.ps1` | Stage C download + finalize (stops if `upload3\` already exists) |
+| `run_report.ps1 [-Out reports]` | Stage G: score → validate (continues on FAIL) → report (installs matplotlib if missing) → dashboard, then prints the verdict |
+
+---
+
+## How results are scored
+
+**Outcome labels.** Each image gets one outcome label, from `predictions_*.csv` plus its attempts log. Only `ok` and `ok_after_server_error` count toward accuracy. Every other outcome is reported as a rate by category and skin type.
+
+| Outcome | Rule |
+|---|---|
+| `ok` | Got a result |
+| `ok_after_server_error` | Server error(s), then a result on a later try (flagged) |
+| `rejected_quality` | ModelDerm's "SUBMIT AGAIN" quality gate |
+| `rejected_too_small` | Short side under 250 px, not uploaded |
+| `server_rejected` | Never succeeded in at least 2 sessions (including a re-saved copy), with no sign of throttling at the time |
+| `possibly_throttled` | Server errors inside a burst of refusals, never successfully retried |
+| `error_other` | Timeouts and other script or site errors |
+| `not_run` | No attempt yet |
+
+A sensitivity line also shows accuracy with server rejections counted as misses.
+
+**Metrics.** Every rate comes with n, k and a 95% Wilson interval:
+- top-1, top-3 and top-5 accuracy, and mean reciprocal rank;
+- **category accuracy**: the answer is in the right test-model category, even if the disease is wrong;
+- **strict** vs generic scoring;
+- **missed malignancies**: no malignant answer in the top 5, and whether triage still said DERMATOLOGIST;
+- calibration (confidence vs how often the model is right);
+- per-label accuracy within each category, because the disease mix differs between skin types.
+
+Breakdowns cover category, skin type, category × skin type, body part (10 values), resolution, dermatologist-confirmed vs unreviewed, and model version.
+
+**Data-quality rules:**
+- **Exact copies** (`duplicate_of`, 16 images) count once. They feed a **consistency check** instead: does the same photo get the same answer, and from which model version?
+- **Same-patient groups** (`patient_group`, 27 groups, 59 images) aren't independent; keep this in mind when reading the intervals.
+- Results are given **with and without** suspect labels (`--view clean`): T00073, T00391, T00195/T00435 and T00315 (a histology slide).
+- Three copy pairs have **conflicting Fitzpatrick ratings** (T00062/T00503, T00004/T00438, T00195/T00435). They are left out of skin-type comparisons and reported as label noise.
+- Breakdowns by body part and quality rest on **AI-derived** labels and say so.
+
+**Pass/fail gates** (`validate`, core labels, all images, generic top-3):
+- **Gated:** top-3 ≥ 50% in every skin-type group with at least 20 images, and a best-to-worst gap ≤ 15 points. The gap row says whether the confidence intervals overlap.
+- **Report only** ("meets"/"misses"): gaps within each category, per-category accuracy, groups under 20 images and missed malignancies. Missed malignancies can be made a gate with `--max-missed-malignant 0.1`.
+
+---
+
+## Edited-image test (step 3b)
+
+Atlas photos almost never show the test model's quality conditions, so each condition is applied to **40 base images**. The bases are 10 per core category, spread across skin types, and ModelDerm got each one right in the main run. Bases skip copies, suspect labels, collages, distant shots and "unclear" close-ups; if a category is short, top-3-correct images fill in (`base_criterion`). Each base is uploaded as 6 versions, 240 images in total:
+
+| Edit | Test-model condition | How (strength scales with image size) |
+|---|---|---|
+| `slight_blur` | Slight blur at threshold | Gaussian blur, radius 0.6% of the short side |
+| `blurry` | Blurry | Gaussian blur, radius 2.5% of the short side |
+| `dark` | Dark | Brightness × 0.35 |
+| `overexposed` | Overexposed | Brightness × 1.9, contrast × 0.85 (highlights clip) |
+| `cut_off` | Lesion cut off at edge | Keep the left (or top) 55%, so the image centre lands on the edge; rescaled to the original short side |
+| `original_repeat` | Baseline | Unchanged copy uploaded in the same session (`--with-original`), because the base result came from an earlier session and possibly another model version |
+
+Files are named `E00001.jpg …` in shuffled order with metadata stripped. `out/edits.csv` records each file's base, edit, parameters and base result. **Compared with no change.** Every edit is compared with two references that have no augmentation:
+- **Original (main run):** each photo's own result in the main study. It is close to 100% by design, because the bases were picked for being right.
+- **Unchanged copy:** the same photo uploaded again, unedited, in the same session as the edits. This is the fair baseline: it shares the session and the mix of model versions, and it shows how much answers vary with no change at all.
+
+For each condition, `summary.md` reports:
+- **correct (top-1 and top-3)**, with a quality-gate refusal counted as a miss, because the edit stopped ModelDerm from answering;
+- the quality-gate rate;
+- the **change vs the unchanged copy**, paired per photo (edited copy minus unchanged copy) with a 95% interval: top-1 and top-3 in percentage points, the rank of the correct answer (6 = not in the top 5 or refused), and the confidence ModelDerm gave the correct answer (0 if not listed);
+- the original "still correct" table (answered images only, compared with the main run) and the share answered by the same model version as the base.
+
+`edits_metrics.csv` has all of these by category and by skin type too. Strict scoring is included as `strict_correct_top1`.
+
+| Chart | Shows |
+|---|---|
+| `12_edited_image_test.png` | Top-1, top-3 and quality-gate rate for each condition, with both references and a dashed line at the unchanged copy's top-1 |
+| `13_edit_change_vs_unchanged.png` | Change in top-1 and top-3 caused by each edit (pp vs the unchanged copy, left of 0 = worse) |
+| `14_edit_rank_confidence.png` | Change in the rank of, and the confidence in, the correct answer |
+| `15_edit_by_skin_type.png` | Top-1 under each condition for I–II, III–IV and V–VI |
+| `16_edit_by_category.png` | Top-1 under each condition for the four categories |
+
+The dashboard has a matching **Image-condition test** section with the same charts and a per-condition table. It follows the category, skin-type, body-part, resolution and scoring filters, and red marks a change whose interval lies entirely on the worse side.
+
+**Limits:**
+- Only 10 bases per category.
+- Synthetic edits measure *sensitivity*, not how often a condition occurs in real use.
+- `cut_off` can't remove a lesion that fills the frame (e.g. a generalized rash), and its rescaling adds slight softness.
+
+---
+
+## Outputs
+
+### Data files
+
+| File | One row per | Key columns |
+|---|---|---|
+| `out/manifest.csv` | dataset image | ground truth (`label`, `nine_/three_partition_label`), Fitzpatrick columns, `qc_tier`, `source`, `url`, `url_resolved`, `resolve_status` |
+| `out/categories.csv` | label (114) | `category`, `owner`, `core`, `test_model_category`, usable counts per skin-type group, `notes` |
+| `out/study.csv` | study image (516) | `test_id`, manifest columns, `category`, `img_w`, `img_h` |
+| `out/edits.csv` | edited image (240) | `test_id`, `base_test_id`, `edit`, `edit_params`, `base_criterion`, base result |
+| `predictions_*.csv` | attempt | `test_id`, `status`, `elapsed_s`, `triage`, `risk_score`, `model_version`, `pred_1..5`, `score_1..5` |
+| `predictions_*_attempts.csv` | attempt | `test_id`, `attempt`, `started_at`, `finished_at`, `outcome`, `message`, `previously_failed` |
+| `evidence*/` | result | `<id>.png` and `<id>.html` (result page), `<id>_errorN.*` on failure |
+
+### Reports (`reports/`)
+
+| File | Contents |
+|---|---|
+| `summary.md` | Readable tables: core results, the suspect-label-free view, rejections, missed malignancies, calibration, consistency, model versions, step 3b (including *Compared with no change*), supplementary labels |
+| `validation.md` | PASS/FAIL table for the gated and report-only rules |
+| `scored_images.csv` | Per image: outcome, generic/strict/category hit ranks, malignancy check, context fields |
+| `metrics.csv` | Every breakdown: scope, view, dimension, group, metric, n, k, value, 95% CI |
+| `consistency.csv` | Duplicate photo pairs, and whether both copies got the same answer |
+| `edits_scored.csv`, `edits_metrics.csv` | Step 3b per image (with the paired changes vs the unchanged copy, `d_*_vs_unchanged`) and per condition, including the `original_main` reference (also by category and by skin type) |
+| `charts/` | `01` accuracy by category · `02` by skin type · `03` category × skin type · `04` generic vs strict · `05` body part · `06` resolution · `07` outcomes · `08` malignant/benign/non-neoplastic confusion · `09` calibration · `10` per label · `11` model version · `12` edited images vs no change · `13` change vs unchanged copy · `14` rank and confidence change · `15` edits by skin type · `16` edits by category. Each chart shows 95% intervals and n; `charts/README.md` captions them all |
+| `dashboard.html` | Self-contained interactive page with filters for scope, scoring, label quality, category, skin type, body part and resolution. It has tiles, hover charts, an outcomes view, a step 3b section (each edit vs no change, changes vs the unchanged copy, by skin type and category, per-condition table) and a sortable image table, in light and dark mode. No images are included |
+| `dashboard_data.json` | Snapshot data (with `--json`) |
+
+---
+
+## Known ModelDerm behaviours
+
+| Behaviour | How it showed up | Handling |
+|---|---|---|
+| Same-URL navigation doesn't reload | 2nd image uploaded into the old result page | `about:blank` before every load |
+| Upload preview starts with a sample image | Submitting before the real image loads | Wait for the preview to change |
+| **Minimum size ≈ 250 px short side** | "Image is too small" | Checked locally → `rejected_too_small`; excluded from the study |
+| **"SUBMIT AGAIN" quality gate** | "Please submit a well-focused photo…" | `rejected_quality`, not retried; reported as a rate |
+| Result markup has no classes or stable links | Parser found 0 items | Parse the saved HTML; `reparse` rebuilds offline |
+| **Throttling** | After ~150 uploads in an hour, generic *ERROR_INVALID_CONTENTS* alerts, including a manual upload of an image that had worked before (T00157) | Attempts log, breaker (`--breaker`/`--breaker-pause`), refused images moved to the end of the queue, slow sessions, `possibly_throttled` label |
+| **Several model versions** | v.20250523, v.20250622, v.20250624 and v.20250626, alternating per upload | Version recorded per result; breakdown and chart 11; step 3b same-session baseline |
+| **Infestations not recognised** | No specific name ever returned for Lyme disease, myiasis, nematode infection, pediculosis lids, tick bite or tungiasis (also pityriasis rubra pilaris and rhinophyma); answered as warts, cysts or "normal skin" | Kept in all main results as a headline finding (`label_map.csv` → `specific_name_seen_in_output`) |
+
+The selectors (`#fileinput`, `.cropit-image-zoom-input`, `#submit_button`) come from the Selenium IDE recording `ModelDerm.side`. If the site changes, re-record it and update `SELECTORS` / `parse_result_html()` in both copies of `modelderm_runner.py`.
 
 ---
 
 ## Dataset notes
 
-- **Fitzpatrick17k:** 16,577 clinical images, 114 conditions, Fitzpatrick skin type I–VI. Images come from DermaAmin and Atlas Dermatológico. License: **CC BY-NC-SA 3.0** (non-commercial).
-- **Link rot:** every original DermaAmin URL (about 76% of the dataset) returns 404. All Atlas Dermatológico URLs worked in testing.
-- **After `resolve-dermaamin`:** 9,694 exact, 398 ambiguous and 2,539 not found, out of 12,631 DermaAmin images.
-- **Usable images:** 13,599 of 16,577 (Atlas plus exact DermaAmin matches), covering all 114 labels.
-
-  | I–II | III–IV | V–VI | unknown |
-  |---|---|---|---|
-  | 5,828 | 4,479 | 1,967 | 1,325 |
-
-  Possible sample sizes: at most 2 per diagnosis × skin-type group gives **646** images; at most 5 gives **1,544**.
-- **No body-location metadata.** Atlas URLs are numeric IDs, so `body_site` is almost always `unknown`. Annotate by hand if body site matters.
-- **Label noise exists in the source data.** For example, an image labelled "solid cystic basal cell carcinoma" is `adenoid_cystic_carcinoma5.jpg` and shows an intra-oral lesion. Report the dermatologist-confirmed subset (`qc_tier` = `diagnostic`/`characteristic`) separately.
-- **Small images:** 7 of the 95 images in the 2nd pilot have a short side under 250 px and are rejected by ModelDerm.
+- **Fitzpatrick17k:** 16,577 images, 114 conditions, skin types I–VI, from DermaAmin and Atlas Dermatológico. License **CC BY-NC-SA 3.0**.
+- **Link rot:** every original DermaAmin URL (about 76% of the dataset) returns 404. DermaAmin moved to WordPress, and the same filenames now live under `/wp-content/uploads/<YYYY>/<MM>/`. `resolve-dermaamin` matched 9,694 exactly; 398 were ambiguous and 2,539 not found, out of 12,631. Atlas URLs all worked.
+- **Usable images:** 13,599 of 16,577 (I–II 5,828 · III–IV 4,479 · V–VI 1,967 · unknown 1,325), covering all 114 labels.
+- **Small V–VI pools:** only 45 usable V–VI acne/sebaceous images (mostly "acne"; no rosacea), and V–VI pigmented tumors are mostly melanoma and BCC. The disease mix therefore differs by skin type.
+- **No body-site metadata**, hence the AI-derived body-part labels.
+- **Label noise:** suspect labels, exact copies with conflicting skin-type ratings, and a histology slide (see [scoring](#how-results-are-scored)). The dermatologist-confirmed subset (`qc_tier` = diagnostic/characteristic, 104 study images) is reported separately.
 
 ---
 
@@ -564,60 +578,80 @@ The upload selectors (`#fileinput`, `.cropit-image-zoom-input`, `#submit_button`
 
 *Updated 2026-11-29. Full detail per step is in `PLAN.md`.*
 
-- **Done:** pilots 1–2; four-category study set (516 images); AI-derived context labels and label map; analysis, pass/fail rules, charts and dashboard (steps 6–9), all tested on partial data.
-- **In progress:** the study run (step 3). 159 of 516 images have results; it was paused when ModelDerm throttled uploads and continues in slower sessions (Group guide, section 4).
-- **Next:** finish the run, run the edited-image test (step 3b), run `run_report.ps1` for the final results in `reports/`, write up (step 10), and open a pull request into `main`.
+| Step | Status |
+|---|---|
+| 0–2 Pilots, categories, study set (516) | Done |
+| 3 Main run | **Done:** 479 `ok`, 13 `ok_after_server_error`, 24 `rejected_quality`, none refused at the end |
+| 3b Edited-image test | **Uploads done:** 240 sent (217 results, 23 quality-gate refusals). Final tables come from `run_report.ps1` |
+| 4–5 Context labels, label map | Done (AI-derived, not human-verified) |
+| 6–9 Scoring, gates, charts, dashboard | Built. Final `reports/` is produced by `run_report.ps1` once step 3b finishes |
+| 10 Write-up | Next. Also: refresh `specific_name_seen_in_output` and the published snapshot, open a PR `pilot2-resume` → `main`, and switch the default branch back to `main` |
 
 ---
 
 ## Limitations and responsible use
 
-- **Research and education only.** ModelDerm states that it is not a diagnostic device. Results here measure agreement with dataset labels, not clinical accuracy.
-- **Throttling limited the testing rate.** On 2026-11-29 the main study run (516 images, one every ~20 s) was refused by ModelDerm after about 150 uploads in roughly an hour. The first refusals appeared around 51 minutes in; by about 75 minutes nearly every upload was refused, and 159 images had results. A manual upload of an image that had been analysed successfully earlier was also refused, which points to a usage limit rather than bad files. The refusals came back as a generic processing error (`ERROR_INVALID_CONTENTS`), not an explicit rate-limit message, so throttled requests can look like image-specific failures. Consequences:
-  - The run had to be split into several slower sessions (about one image per minute, at most ~80 per session), which stretches data collection over hours or days. ModelDerm's model could in principle change between sessions; the model version recorded on each result is checked for this.
-  - Refused images are kept out of the accuracy figures and reported separately (`possibly_throttled`); any that never succeed are listed.
-  - The exact limit (requests per hour, reset time, per-IP or per-session) is unknown and wasn't probed, out of respect for the service. Larger evaluations need the operator's agreement or a research endpoint.
-  - *(To be expanded: operator response, final session schedule, number of images still refused at the end.)*
-- **Several model versions behind one website.** ModelDerm returned four different model version tags (v.20250523, v.20250622, v.20250624, v.20250626) during one run, alternating from upload to upload. The service seems to route each request to one of several servers running different models, so results describe a mix of model versions rather than one fixed model. Results are broken down by version.
-- **Be gentle with the service.** ModelDerm is a free research service. Keep the delay, run one browser at a time, and contact the operator before large runs.
-- **Possible train/test overlap.** Fitzpatrick17k images are public atlas photos, and ModelDerm may have been trained on some of them, which would inflate accuracy.
-- **Image provenance.** Re-uploaded DermaAmin files are matched by filename. Spot-check `suffix_match` rows, and treat image size as a factor in the analysis.
-- **Licensing.** Fitzpatrick17k is CC BY-NC-SA 3.0. Don't commit the images or use them commercially. The CSV metadata can be shared with attribution.
+- **Research and education only.** Results measure agreement with dataset labels, not clinical accuracy.
+- **Throttling.** On 2026-11-29, ModelDerm began refusing uploads about 51 minutes into the first session, after about 150 uploads at one every ~20 s; by about 75 minutes nearly every upload was refused. The refusals came back as a generic processing error rather than a rate-limit message, so throttled requests can look like image-specific failures. The rest of the run was spread over slower sessions (about one image a minute, at most 80 per session). The exact limit wasn't probed, out of respect for the service. Larger evaluations need the operator's agreement. *(To be expanded in step 10: operator response, session schedule.)*
+- **Mixed model versions.** Four versions answered during the study, assigned per upload. Results describe that mix rather than one fixed model, and they are broken down by version.
+- **AI-derived labels.** Body part, framing, duplicates, suspect labels and the label map were produced by Claude and not human-verified. Body part was drafted blind to diagnosis.
+- **Small, uneven groups** (20–42 core images per cell) and same-patient clusters make the intervals wide.
+- **Step 3b is synthetic** and small (40 bases).
+- **Possible train/test overlap.** ModelDerm may have been trained on these public atlas photos, which would inflate accuracy.
+- **Image provenance.** Re-uploaded DermaAmin files are matched by filename. Spot-check `suffix_match` rows.
+- **Be gentle with the service.** Keep the delay, upload from one browser at a time, and respect refusals.
+- **Licensing.** Fitzpatrick17k is CC BY-NC-SA 3.0. By team decision the images are tracked in this repository so the group can share them. Keep it **private, or at least non-commercial, with attribution**, and never use the images commercially. If the repository ever becomes public, stop tracking `out/images/`, `upload*/`, `evidence*/` and `out/dermaamin_media.json*`, and keep only `__pycache__/` ignored as now. The dashboard and snapshot contain no images.
 
 ---
 
 ## Troubleshooting
 
-| Symptom | Cause / fix |
+| Symptom | Fix |
 |---|---|
-| Long pause after each result | That's `--delay` (15 s). The console prints `waiting 15s before next image`. |
-| Old run still slow after updating the scripts | A running Python process keeps the old code. Press Ctrl+C and run the same command; finished images are skipped. |
-| `error: … no result list after submit` | Check `evidence*/<id>_error1.png`. A new ModelDerm screen probably needs handling. |
-| Predictions blank but evidence HTML exists | Fix the parser, then run `reparse`. |
-| `download` fails every DermaAmin image | Run `resolve-dermaamin` first, or pass `--resolved-from out\manifest.csv`. |
-| `resolve-dermaamin` was interrupted | Run it again; it resumes from `out\dermaamin_media.json.partial`. |
-| `ModuleNotFoundError: selenium` | `python -m pip install selenium` |
-| `ModuleNotFoundError: matplotlib` | `python -m pip install matplotlib` (`run_report.ps1` does this for you) |
-| *"running scripts is disabled on this system"* | Start `.ps1` files as `powershell -ExecutionPolicy Bypass -File .\name.ps1` |
-| `python` is not recognized | Reinstall Python with *Add python.exe to PATH* ticked, or use `py` instead of `python` |
-| Uploads all fail with *ERROR_INVALID_CONTENTS* | ModelDerm is throttling. Stop, wait, and check by uploading `upload3\T00157.jpg` by hand before resuming |
-| `git push` rejected | Someone pushed first: `git pull`, then `git push` |
-| Every file shows as modified in `git status` | Line-ending setting changed: run `git config core.autocrlf true` |
-| `dashboard.html` shows code on GitHub | Open it from your own copy after `git pull` (double-click, or `start reports_partial\dashboard.html`) |
+| `ModuleNotFoundError: selenium` / `matplotlib` / `PIL` | `python -m pip install selenium matplotlib pillow` |
+| `python` is not recognized | Reinstall Python with *Add python.exe to PATH*, or use `py` |
+| *"running scripts is disabled on this system"* | `powershell -ExecutionPolicy Bypass -File .\name.ps1` |
+| All uploads fail with *ERROR_INVALID_CONTENTS* | Throttling: stop, wait a few hours, test `upload3\T00157.jpg` by hand before resuming |
+| Runner says the breaker tripped / stopped | Same as above; the same command resumes later |
+| Long pause after each result | That's `--delay` |
+| Script changes don't take effect | A running Python process keeps the old code: Ctrl+C and rerun |
+| `error: … no result list after submit` | Check `evidence*/<id>_error1.png`; a new ModelDerm screen may need handling |
+| Predictions blank but evidence HTML exists | Fix the parser, then `reparse` |
+| `download` fails every DermaAmin image | Run `resolve-dermaamin` first, or pass `--resolved-from out\manifest.csv` |
+| `resolve-dermaamin` was interrupted | Run it again; it resumes |
+| `study_prep.ps1` stops: `upload3\ already exists` | Rename or delete `upload3\` first (only when rebuilding from scratch) |
+| `edits` refuses to write | `upload_edits\` exists; use `--force` only if no uploads have started |
+| Step 3b missing from `summary.md` | `predictions_edits.csv` not present or no results yet; rerun `run_report.ps1` |
+| `git push` rejected | `git pull`, then `git push` |
+| Every file shows as modified | `git config core.autocrlf true` |
+| `dashboard.html` shows code on GitHub | Open it from your own copy |
 
 ---
 
-## Suggested .gitignore
+## Repository layout
 
-**Team decision (2026-11-29): images, uploads and evidence stay tracked** so every group member gets them from GitHub; the repository's `.gitignore` only ignores Python caches. Keep the repository private or at least non-commercial (Fitzpatrick17k is CC BY-NC-SA 3.0). If it ever becomes public, ignore these instead:
-
-```gitignore
-out/images/
-upload*/
-evidence*/
-out/dermaamin_media.json*
-__pycache__/
-```
+| Path | What it is |
+|---|---|
+| `README.md`, `PLAN.md` | This guide; the study plan with decisions and status per step |
+| `Claude outputs/f17k_testset.py` | Data pipeline: `prepare`, `resolve-dermaamin`, `download`, `sample`, `finalize`, `edits`, `score` (pilot) |
+| `modelderm_runner.py` (also in `Claude outputs/`) | Selenium runner: `run`, `reparse`, `validate` (pilot); keep both copies identical |
+| `Claude outputs/study_analysis.py`, `dashboard_template.html` | Steps 6–9: `score`, `validate`, `report`, `dashboard` |
+| `pilot.ps1`, `pilot2.ps1`, `study_prep.ps1`, `run_report.ps1` | Helper scripts (see [Command reference](#powershell-helpers)) |
+| `ModelDerm.side` | Selenium IDE recording the selectors come from |
+| `fitzpatrick17k.csv` | Original dataset metadata |
+| `out/manifest.csv`, `out/dermaamin_media.json`, `out/download_status.csv` | Cleaned metadata, cached DermaAmin index, last download log |
+| `out/images/` | Downloaded images (`<md5hash>.jpg`) |
+| `out/categories.csv` | Label → category / owner / core |
+| `out/pilot*.csv`, `upload/`, `upload2/`, `evidence/`, `evidence2/`, `predictions_pilot*.csv` | Pilots 1 and 2 |
+| `out/study_candidates.csv`, `out/study.csv`, `out/study_dropped.csv`, `upload3/` | Study set (516) |
+| `predictions_study.csv`, `predictions_study_attempts.csv`, `evidence3/` | Main run results |
+| `out/edits.csv`, `upload_edits/`, `predictions_edits.csv`, `predictions_edits_attempts.csv`, `evidence_edits/` | Step 3b |
+| `label_map.csv`, `out/label_map_template.csv` | ModelDerm names → labels (AI-derived); blank template |
+| `review/annotations.csv` | Context labels (AI-derived) |
+| `review/annotations_draft.csv`, `body_part_drafts.csv`, `annotate.html`, `review_template.html`, `build_review_page.py`, `merge_annotations.py` | Drafts and the optional human-review tools (not used) |
+| `upload3_reencoded/`, `out/retry_reencoded.csv` | Re-saved copies for a final retry (not needed in the end) |
+| `reports/` | Final results |
+| `reports_partial/` | 159-image test run, kept for reference |
 
 ---
 
@@ -626,3 +660,4 @@ __pycache__/
 - Groh et al., *Evaluating Deep Neural Networks Trained on Clinical Images in Dermatology with the Fitzpatrick 17k Dataset* (CVPR Workshops 2021), and the Fitzpatrick17k repository.
 - Model Dermatology / ModelDerm by Seung Seog Han and colleagues.
 - Image sources: DermaAmin and Atlas Dermatológico.
+- Analysis code, AI-derived labels and documentation drafted with Claude (Anthropic).

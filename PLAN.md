@@ -226,6 +226,7 @@ Limits: only 40 base images (10 per category), and the edits are synthetic. They
 - **Recommended: `--with-original`.** ModelDerm serves several model versions per upload, and the base results come from an earlier session. The unchanged copy gives a same-session baseline and shows how much answers vary with no change at all. It costs 1 upload per base: 6 × 40 = 240 uploads, about 4 h at `--delay 60`, so run it over 3 sessions with `--limit 80`.
 - **Upload:** `python modelderm_runner.py run out\edits.csv upload_edits predictions_edits.csv --evidence evidence_edits --delay 60 --limit 80`. Same rules as the main run: one person at a time, after the main run, check that T00157 works first.
 - **Analysis:** `score` picks up `out/edits.csv` + `predictions_edits.csv` automatically (options `--edits-csv`, `--edits-predictions`). It adds a step 3b section to `summary.md` (per condition: quality-gate rate, still correct top-1 for top-1 bases, still in top 3, mean rank change, mean confidence change, same-model-version share). It writes `edits_scored.csv` and `edits_metrics.csv` (also by category and by skin type), and `report` draws `12_edited_image_test.png`. `run_report.ps1` needs no change.
+- **Compared with no change (added 2026-11-29):** each edit is compared with the photo's main-run result and, more fairly, with the unchanged copy from the same session. Quality-gate refusals count as misses. Changes in top-1, top-3, rank and confidence in the correct answer are paired per photo, with 95% intervals. They go in `summary.md` (*Compared with no change*), `edits_metrics.csv` (also by category and skin type), charts 12–16 and a new step 3b section in the dashboard.
 - **Tested** with simulated results in a scratch folder (nothing uploaded).
 - **Limits:** only 10 bases per category (fewer for Infections); synthetic edits measure sensitivity, not real-world frequency; `cut_off` can't remove a lesion that fills the frame (e.g. generalized rashes), and its rescaling adds slight softness.
 
@@ -403,7 +404,7 @@ A private dashboard with filters for category, skin type, body part, resolution 
 | `predictions_study_attempts.csv` | every upload attempt with timestamps and outcome (from the next restart) |
 | `upload3_reencoded/`, `out/retry_reencoded.csv` | re-saved copies of server-rejected images for the retry check |
 | `out/edits.csv`, `upload_edits/`, `predictions_edits.csv`, `evidence_edits/` | edited-image condition test (step 3b; created after the main run) |
-| `reports*/edits_scored.csv`, `edits_metrics.csv`, `charts/12_edited_image_test.png` | step 3b results |
+| `reports*/edits_scored.csv`, `edits_metrics.csv`, `charts/12…16_*.png` | step 3b results |
 | `out/study.csv` | study test set with ground truth |
 | `upload3/`, `evidence3/` | study uploads and evidence (git-ignored) |
 | `predictions_study.csv`, `predictions_study_scored.csv` | raw and scored results |
