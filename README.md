@@ -186,6 +186,27 @@ Then run `run_report.ps1 -Out reports_partial` and push the refreshed reports (s
 python modelderm_runner.py run out\retry_reencoded.csv upload3_reencoded predictions_study.csv --evidence evidence3 --delay 60
 ```
 
+**Edited-image test (step 3b), only after the main run is complete** (needs Pillow: `python -m pip install pillow`):
+
+```powershell
+# 1. rebuild the results so the generator can pick base images from the full run
+powershell -ExecutionPolicy Bypass -File .\run_report.ps1
+# 2. make the edited copies (about 40 bases x 6 versions = 240 images in upload_edits\)
+python "Claude outputs\f17k_testset.py" edits --scored reports\scored_images.csv --with-original
+# 3. upload them in sessions, like the main run (same rules: one person at a time, check T00157 first)
+python modelderm_runner.py run out\edits.csv upload_edits predictions_edits.csv --evidence evidence_edits --delay 60 --limit 80
+```
+
+| `edits` option | Default | What it does |
+|---|---|---|
+| `--scored` | `reports_partial/scored_images.csv` | Step 6 output used to pick bases. Use `reports\scored_images.csv` after the main run |
+| `--per-category` | `10` | Bases per category |
+| `--with-original` | off | Also upload an unchanged copy of each base (recommended: same-session baseline) |
+| `--out`, `--export` | `out/edits.csv`, `upload_edits` | Where the list and images go |
+| `--images`, `--study`, `--seed`, `--force` | `upload3`, `out/study.csv`, `17`, off | Study images, study list, random seed, overwrite an existing `upload_edits` |
+
+After each session, commit `predictions_edits.csv`, `predictions_edits_attempts.csv` and `evidence_edits` the same way as the main run. `run_report.ps1` then includes the step 3b table in `summary.md` and chart 12 automatically.
+
 ### 5. Push your changes
 
 **Every time:**
@@ -234,6 +255,7 @@ Then on GitHub: *Compare & pull request*, base `pilot2-resume`. `pilot2-resume` 
 | See the current results | Open `reports_partial\summary.md`, `charts\README.md` or `dashboard.html` |
 | Rebuild all results | `powershell -ExecutionPolicy Bypass -File .\run_report.ps1 -Out reports_partial` |
 | Check the rules with strict scoring | `python "Claude outputs\study_analysis.py" validate --out reports_partial --metric strict_top3` |
+| Make the step 3b edited images (after the main run) | `python "Claude outputs\f17k_testset.py" edits --scored reports\scored_images.csv --with-original` |
 | Run an upload session (after telling the group) | `python modelderm_runner.py run out\study.csv upload3 predictions_study.csv --evidence evidence3 --delay 60 --limit 80` |
 | Share my changes | `git pull`, `git add …`, `git commit -m "…"`, `git push` |
 | See the full plan and decisions | `PLAN.md` |
